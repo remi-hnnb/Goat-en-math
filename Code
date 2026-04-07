@@ -1,0 +1,2923 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RÉMI LE GOAT EN MATHS</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07070c;
+  --surface: #0f0f1a;
+  --surface2: #161625;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --gold: #f0c040;
+  --gold2: #ffd96e;
+  --text: #e8e8f0;
+  --muted: #6b6b88;
+  --analyse: #4f8ef7;
+  --algebre: #b06ef7;
+  --proba: #3fc98a;
+  --algo: #f7894f;
+  --red: #f75f5f;
+}
+
+- { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘Syne’, sans-serif;
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+/* ── CURSOR ── */
+body { cursor: none; }
+#cursor {
+width: 10px; height: 10px;
+background: var(–gold);
+border-radius: 50%;
+position: fixed;
+top: 0; left: 0;
+pointer-events: none;
+z-index: 9999;
+transition: transform 0.15s ease;
+mix-blend-mode: difference;
+}
+#cursor-ring {
+width: 36px; height: 36px;
+border: 1px solid var(–gold);
+border-radius: 50%;
+position: fixed;
+top: 0; left: 0;
+pointer-events: none;
+z-index: 9998;
+transition: transform 0.35s cubic-bezier(.23,1,.32,1), opacity 0.3s;
+opacity: 0.4;
+}
+
+/* ── GRAIN ── */
+body::before {
+content:’’;
+position:fixed;
+inset:0;
+background-image: url(“data:image/svg+xml,%3Csvg viewBox=‘0 0 256 256’ xmlns=‘http://www.w3.org/2000/svg’%3E%3Cfilter id=‘noise’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.9’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘100%25’ height=‘100%25’ filter=‘url(%23noise)’ opacity=‘0.04’/%3E%3C/svg%3E”);
+pointer-events:none;
+z-index:1000;
+opacity:0.5;
+}
+
+/* ══════════ SCREEN SYSTEM ══════════ */
+.screen {
+display: none;
+min-height: 100vh;
+animation: screenIn 0.4s cubic-bezier(.23,1,.32,1) both;
+}
+.screen.active { display: flex; flex-direction: column; }
+
+@keyframes screenIn {
+from { opacity:0; transform: translateY(18px); }
+to   { opacity:1; transform: translateY(0); }
+}
+
+/* ══════════ HOME ══════════ */
+#home {
+justify-content: center;
+align-items: center;
+text-align: center;
+padding: 2rem;
+min-height: 100vh;
+position: relative;
+}
+
+.home-bg {
+position: absolute;
+inset: 0;
+background:
+radial-gradient(ellipse 80% 60% at 50% 0%, rgba(240,192,64,0.07) 0%, transparent 70%),
+radial-gradient(ellipse 60% 40% at 80% 80%, rgba(79,142,247,0.05) 0%, transparent 60%);
+}
+
+.home-grid-lines {
+position: absolute;
+inset: 0;
+background-image:
+linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+background-size: 60px 60px;
+}
+
+.home-inner { position: relative; z-index: 2; max-width: 800px; }
+
+.home-kicker {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.7rem;
+letter-spacing: 0.3em;
+color: var(–gold);
+text-transform: uppercase;
+margin-bottom: 2rem;
+opacity: 0;
+animation: fadeUp 0.7s 0.1s ease both;
+}
+
+.home-title {
+font-size: clamp(3.5rem, 12vw, 9rem);
+font-weight: 800;
+line-height: 0.9;
+letter-spacing: -0.03em;
+margin-bottom: 1.5rem;
+opacity: 0;
+animation: fadeUp 0.7s 0.2s ease both;
+}
+
+.home-title .line1 { color: var(–text); display: block; }
+.home-title .line2 { color: var(–gold); display: block; }
+.home-title .line3 { color: var(–muted); display: block; font-weight: 400; font-size: 0.4em; letter-spacing: 0; margin-top: 0.5rem; }
+
+.home-sub {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.85rem;
+color: var(–muted);
+margin-bottom: 3rem;
+line-height: 1.7;
+opacity: 0;
+animation: fadeUp 0.7s 0.3s ease both;
+}
+
+.home-sub strong { color: var(–text); }
+
+/* BIG 4 MENU */
+.home-menu {
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 1rem;
+max-width: 680px;
+margin: 0 auto 2rem;
+opacity: 0;
+animation: fadeUp 0.7s 0.4s ease both;
+}
+
+.menu-card {
+background: var(–surface);
+border: 1px solid var(–border);
+padding: 2rem 1.5rem;
+cursor: pointer;
+transition: all 0.25s cubic-bezier(.23,1,.32,1);
+position: relative;
+overflow: hidden;
+text-align: left;
+}
+
+.menu-card::before {
+content:’’;
+position: absolute;
+inset: 0;
+opacity: 0;
+transition: opacity 0.3s;
+}
+
+.menu-card:hover { transform: translateY(-4px); border-color: var(–border2); }
+.menu-card:hover::before { opacity: 1; }
+
+.menu-card.c-analyse { –c: var(–analyse); }
+.menu-card.c-algebre  { –c: var(–algebre); }
+.menu-card.c-proba    { –c: var(–proba); }
+.menu-card.c-algo     { –c: var(–algo); }
+.menu-card.c-planning { –c: var(–gold); }
+.menu-card.c-methodo  { –c: var(–red); }
+
+.menu-card::before { background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(–c) 15%, transparent) 0%, transparent 70%); }
+.menu-card:hover { border-color: color-mix(in srgb, var(–c) 40%, transparent); }
+
+.mc-icon {
+font-size: 1.6rem;
+margin-bottom: 0.8rem;
+display: block;
+}
+
+.mc-title {
+font-size: 1.2rem;
+font-weight: 800;
+color: var(–text);
+margin-bottom: 0.3rem;
+}
+
+.mc-sub {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.65rem;
+color: var(–muted);
+letter-spacing: 0.05em;
+line-height: 1.5;
+}
+
+.mc-arrow {
+position: absolute;
+right: 1.2rem;
+bottom: 1.2rem;
+font-size: 0.9rem;
+color: var(–c);
+transition: transform 0.2s;
+}
+.menu-card:hover .mc-arrow { transform: translate(3px, -3px); }
+
+.mc-badge {
+display: inline-block;
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.55rem;
+padding: 0.2rem 0.5rem;
+border-radius: 2px;
+background: color-mix(in srgb, var(–c) 15%, transparent);
+color: var(–c);
+margin-top: 0.5rem;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+}
+
+/* Bottom extras */
+.home-extras {
+display: flex;
+gap: 0.8rem;
+justify-content: center;
+flex-wrap: wrap;
+opacity: 0;
+animation: fadeUp 0.7s 0.55s ease both;
+}
+
+.extra-btn {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.7rem;
+color: var(–muted);
+border: 1px solid var(–border);
+padding: 0.6rem 1.2rem;
+cursor: pointer;
+transition: all 0.2s;
+background: none;
+letter-spacing: 0.05em;
+}
+.extra-btn:hover { color: var(–text); border-color: var(–border2); }
+
+@keyframes fadeUp {
+from { opacity:0; transform:translateY(20px); }
+to   { opacity:1; transform:translateY(0); }
+}
+
+/* ══════════ INNER SCREENS (chapitres, etc.) ══════════ */
+
+.top-bar {
+display: flex;
+align-items: center;
+gap: 1rem;
+padding: 1.2rem 2rem;
+border-bottom: 1px solid var(–border);
+position: sticky;
+top: 0;
+background: rgba(7,7,12,0.9);
+backdrop-filter: blur(20px);
+z-index: 50;
+}
+
+.back-btn {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.7rem;
+color: var(–muted);
+cursor: pointer;
+border: 1px solid var(–border);
+padding: 0.4rem 0.9rem;
+transition: all 0.2s;
+background: none;
+letter-spacing: 0.05em;
+}
+.back-btn:hover { color: var(–text); border-color: var(–border2); }
+
+.breadcrumb {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.7rem;
+color: var(–muted);
+display: flex;
+align-items: center;
+gap: 0.5rem;
+flex: 1;
+}
+.breadcrumb span { color: var(–text); }
+
+.top-logo {
+font-size: 0.9rem;
+font-weight: 800;
+color: var(–gold);
+letter-spacing: -0.02em;
+cursor: pointer;
+}
+
+/* CHAPTER LIST SCREEN */
+.chapters-container {
+padding: 2.5rem 2rem;
+max-width: 1100px;
+margin: 0 auto;
+width: 100%;
+}
+
+.screen-heading {
+margin-bottom: 2.5rem;
+}
+
+.screen-heading .sh-cat {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.65rem;
+letter-spacing: 0.25em;
+text-transform: uppercase;
+color: var(–c, var(–gold));
+margin-bottom: 0.5rem;
+}
+
+.screen-heading h1 {
+font-size: clamp(2.5rem, 6vw, 5rem);
+font-weight: 800;
+line-height: 0.95;
+letter-spacing: -0.02em;
+}
+
+.screen-heading .sh-desc {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.78rem;
+color: var(–muted);
+margin-top: 0.8rem;
+line-height: 1.6;
+max-width: 500px;
+}
+
+/* CHAPTER CARDS */
+.chap-list {
+display: flex;
+flex-direction: column;
+gap: 0.6rem;
+}
+
+.chap-card {
+background: var(–surface);
+border: 1px solid var(–border);
+padding: 1.4rem 1.8rem;
+cursor: pointer;
+display: flex;
+align-items: center;
+gap: 1.5rem;
+transition: all 0.22s cubic-bezier(.23,1,.32,1);
+position: relative;
+overflow: hidden;
+}
+
+.chap-card::after {
+content: ‘’;
+position: absolute;
+left: 0; top: 0; bottom: 0;
+width: 3px;
+background: var(–c, var(–gold));
+transform: scaleY(0);
+transition: transform 0.2s ease;
+transform-origin: bottom;
+}
+
+.chap-card:hover {
+background: var(–surface2);
+border-color: var(–border2);
+transform: translateX(4px);
+}
+.chap-card:hover::after { transform: scaleY(1); }
+
+.chap-num {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.65rem;
+color: var(–muted);
+width: 28px;
+flex-shrink: 0;
+}
+
+.chap-icon {
+font-size: 1.4rem;
+width: 40px;
+text-align: center;
+flex-shrink: 0;
+}
+
+.chap-info { flex: 1; }
+
+.chap-name {
+font-size: 1.05rem;
+font-weight: 700;
+margin-bottom: 0.25rem;
+}
+
+.chap-tags {
+display: flex;
+gap: 0.4rem;
+flex-wrap: wrap;
+}
+
+.tag {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.55rem;
+padding: 0.15rem 0.5rem;
+border-radius: 2px;
+letter-spacing: 0.06em;
+text-transform: uppercase;
+}
+
+.tag-freq  { background: rgba(240,192,64,0.12); color: var(–gold); }
+.tag-diff1 { background: rgba(63,201,138,0.12); color: var(–proba); }
+.tag-diff2 { background: rgba(247,137,79,0.12); color: var(–algo); }
+.tag-diff3 { background: rgba(247,95,95,0.12);  color: var(–red); }
+
+.chap-meta {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.6rem;
+color: var(–muted);
+text-align: right;
+flex-shrink: 0;
+}
+
+.chap-arrow {
+color: var(–muted);
+font-size: 0.9rem;
+transition: transform 0.2s, color 0.2s;
+}
+.chap-card:hover .chap-arrow { color: var(–c, var(–gold)); transform: translateX(4px); }
+
+/* ══════════ NOTION DETAIL SCREEN ══════════ */
+.detail-container {
+padding: 2.5rem 2rem;
+max-width: 900px;
+margin: 0 auto;
+width: 100%;
+}
+
+/* NOTION SECTIONS */
+.notion-section {
+margin-bottom: 1.5rem;
+}
+
+.notion-section-header {
+display: flex;
+align-items: center;
+gap: 0.8rem;
+padding: 1.1rem 1.4rem;
+background: var(–surface);
+border: 1px solid var(–border);
+cursor: pointer;
+transition: all 0.2s;
+user-select: none;
+}
+
+.notion-section-header:hover { background: var(–surface2); border-color: var(–border2); }
+
+.ns-icon { font-size: 1.2rem; }
+
+.ns-title {
+font-size: 0.95rem;
+font-weight: 700;
+flex: 1;
+}
+
+.ns-toggle {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.7rem;
+color: var(–muted);
+transition: transform 0.3s;
+}
+
+.notion-section.open .ns-toggle { transform: rotate(45deg); color: var(–c, var(–gold)); }
+
+.notion-section-body {
+display: none;
+border: 1px solid var(–border);
+border-top: none;
+padding: 1.5rem;
+background: var(–surface2);
+}
+
+.notion-section.open .notion-section-body { display: block; }
+
+/* CONTENT INSIDE BODY */
+.body-text {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.82rem;
+color: var(–muted);
+line-height: 1.8;
+margin-bottom: 1rem;
+}
+
+.body-text strong { color: var(–text); }
+
+.formula-block {
+background: var(–bg);
+border-left: 3px solid var(–c, var(–gold));
+padding: 1rem 1.2rem;
+margin: 1rem 0;
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.82rem;
+color: var(–c, var(–gold));
+line-height: 1.9;
+border-radius: 0 2px 2px 0;
+}
+
+.formula-label {
+font-size: 0.6rem;
+color: var(–muted);
+text-transform: uppercase;
+letter-spacing: 0.15em;
+display: block;
+margin-bottom: 0.5rem;
+font-family: ‘Syne’, sans-serif;
+}
+
+.steps-list {
+display: flex;
+flex-direction: column;
+gap: 0.6rem;
+margin: 1rem 0;
+}
+
+.step-item {
+display: flex;
+gap: 1rem;
+align-items: flex-start;
+padding: 0.8rem 1rem;
+background: var(–bg);
+border: 1px solid var(–border);
+}
+
+.step-n {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.65rem;
+color: var(–c, var(–gold));
+font-weight: 700;
+flex-shrink: 0;
+margin-top: 2px;
+width: 20px;
+}
+
+.step-text {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.78rem;
+color: var(–muted);
+line-height: 1.6;
+}
+
+.step-text strong { color: var(–text); }
+
+.piege-box {
+background: rgba(247,95,95,0.06);
+border: 1px solid rgba(247,95,95,0.2);
+padding: 1rem 1.2rem;
+margin: 1rem 0;
+}
+
+.piege-title {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.6rem;
+color: var(–red);
+letter-spacing: 0.15em;
+text-transform: uppercase;
+margin-bottom: 0.5rem;
+}
+
+.piege-text {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.78rem;
+color: #f7a0a0;
+line-height: 1.6;
+}
+
+.astuce-box {
+background: rgba(63,201,138,0.06);
+border: 1px solid rgba(63,201,138,0.2);
+padding: 1rem 1.2rem;
+margin: 1rem 0;
+}
+
+.astuce-title {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.6rem;
+color: var(–proba);
+letter-spacing: 0.15em;
+text-transform: uppercase;
+margin-bottom: 0.5rem;
+}
+
+.astuce-text {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.78rem;
+color: #a0e8c0;
+line-height: 1.6;
+}
+
+/* YOUTUBE LINKS */
+.yt-section { margin-top: 1.2rem; }
+
+.yt-label-head {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.6rem;
+letter-spacing: 0.15em;
+text-transform: uppercase;
+color: var(–muted);
+margin-bottom: 0.6rem;
+display: block;
+}
+
+.yt-links { display: flex; flex-direction: column; gap: 0.4rem; }
+
+.yt-link {
+display: flex;
+align-items: center;
+gap: 0.8rem;
+padding: 0.7rem 1rem;
+background: var(–bg);
+border: 1px solid var(–border);
+text-decoration: none;
+transition: all 0.2s;
+}
+
+.yt-link:hover { border-color: rgba(255,0,0,0.3); background: rgba(255,0,0,0.05); }
+
+.yt-dot {
+width: 8px; height: 8px;
+background: #ff3333;
+border-radius: 50%;
+flex-shrink: 0;
+}
+
+.yt-text {
+flex: 1;
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.73rem;
+color: var(–text);
+line-height: 1.3;
+}
+
+.yt-ch {
+font-size: 0.6rem;
+color: var(–muted);
+display: block;
+margin-top: 0.1rem;
+}
+
+/* EXEMPLE RÉSOLU */
+.exemple-box {
+border: 1px solid var(–border2);
+margin: 1rem 0;
+overflow: hidden;
+}
+
+.exemple-header {
+background: var(–bg);
+padding: 0.8rem 1.2rem;
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.65rem;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(–c, var(–gold));
+border-bottom: 1px solid var(–border);
+}
+
+.exemple-body {
+padding: 1.2rem;
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.78rem;
+color: var(–muted);
+line-height: 1.9;
+}
+
+.exemple-body .q { color: var(–text); font-weight: 700; margin-bottom: 0.5rem; display: block; }
+.exemple-body .r { color: var(–c, var(–gold)); }
+
+/* ══════════ PLANNING SCREEN ══════════ */
+.planning-container {
+padding: 2.5rem 2rem;
+max-width: 1000px;
+margin: 0 auto;
+width: 100%;
+}
+
+.week-selector {
+display: flex;
+gap: 0.5rem;
+margin-bottom: 2rem;
+flex-wrap: wrap;
+}
+
+.week-btn {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.7rem;
+padding: 0.6rem 1.2rem;
+border: 1px solid var(–border);
+background: var(–surface);
+color: var(–muted);
+cursor: pointer;
+transition: all 0.2s;
+letter-spacing: 0.05em;
+}
+
+.week-btn.active, .week-btn:hover {
+background: var(–gold);
+color: var(–bg);
+border-color: var(–gold);
+font-weight: 700;
+}
+
+.week-detail { display: none; animation: screenIn 0.3s ease both; }
+.week-detail.active { display: block; }
+
+.day-row {
+display: grid;
+grid-template-columns: 120px 1fr;
+gap: 0;
+margin-bottom: 0.5rem;
+border: 1px solid var(–border);
+overflow: hidden;
+}
+
+.day-label {
+background: var(–surface);
+padding: 1rem;
+font-size: 0.85rem;
+font-weight: 800;
+color: var(–gold);
+display: flex;
+align-items: center;
+border-right: 1px solid var(–border);
+}
+
+.day-content {
+padding: 1rem 1.2rem;
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.78rem;
+color: var(–muted);
+line-height: 1.6;
+}
+
+.day-content strong { color: var(–text); }
+
+.day-time {
+font-size: 0.65rem;
+color: var(–gold);
+display: block;
+margin-bottom: 0.2rem;
+}
+
+.week-summary {
+background: var(–surface);
+border: 1px solid var(–border);
+padding: 1.5rem;
+margin-bottom: 2rem;
+display: flex;
+gap: 3rem;
+align-items: center;
+flex-wrap: wrap;
+}
+
+.ws-stat { text-align: center; }
+.ws-num {
+font-size: 2.5rem;
+font-weight: 800;
+color: var(–gold);
+line-height: 1;
+}
+.ws-label {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.6rem;
+color: var(–muted);
+text-transform: uppercase;
+letter-spacing: 0.1em;
+margin-top: 0.2rem;
+}
+
+.ws-focus {
+flex: 1;
+min-width: 200px;
+}
+
+.ws-focus-title {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.6rem;
+color: var(–muted);
+text-transform: uppercase;
+letter-spacing: 0.15em;
+margin-bottom: 0.5rem;
+}
+
+.ws-chips {
+display: flex;
+gap: 0.4rem;
+flex-wrap: wrap;
+}
+
+.ws-chip {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.65rem;
+padding: 0.3rem 0.7rem;
+background: rgba(240,192,64,0.1);
+color: var(–gold);
+border: 1px solid rgba(240,192,64,0.2);
+border-radius: 2px;
+}
+
+/* ══════════ METHODO SCREEN ══════════ */
+.methodo-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+gap: 1rem;
+margin-bottom: 2rem;
+}
+
+.m-card {
+background: var(–surface);
+border: 1px solid var(–border);
+padding: 1.5rem;
+cursor: pointer;
+transition: all 0.2s;
+position: relative;
+}
+
+.m-card:hover { background: var(–surface2); border-color: var(–border2); }
+
+.m-num {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 2.5rem;
+font-weight: 700;
+color: rgba(240,192,64,0.12);
+position: absolute;
+right: 1rem;
+top: 0.5rem;
+line-height: 1;
+}
+
+.m-icon { font-size: 1.5rem; margin-bottom: 0.7rem; }
+.m-title { font-size: 1rem; font-weight: 800; margin-bottom: 0.4rem; }
+.m-text {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.72rem;
+color: var(–muted);
+line-height: 1.6;
+}
+
+/* ══════════ CHECKLIST SCREEN ══════════ */
+.check-container {
+padding: 2.5rem 2rem;
+max-width: 900px;
+margin: 0 auto;
+width: 100%;
+}
+
+.progress-header {
+background: var(–surface);
+border: 1px solid var(–border);
+padding: 1.5rem;
+margin-bottom: 2rem;
+display: flex;
+gap: 2rem;
+align-items: center;
+}
+
+.prog-num {
+font-size: 4rem;
+font-weight: 800;
+color: var(–gold);
+line-height: 1;
+flex-shrink: 0;
+}
+
+.prog-bar-wrap { flex: 1; }
+
+.prog-bar-label {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.6rem;
+color: var(–muted);
+letter-spacing: 0.15em;
+text-transform: uppercase;
+margin-bottom: 0.5rem;
+}
+
+.prog-bar {
+height: 6px;
+background: var(–bg);
+border-radius: 3px;
+overflow: hidden;
+}
+
+.prog-bar-fill {
+height: 100%;
+background: linear-gradient(90deg, var(–analyse), var(–gold));
+border-radius: 3px;
+transition: width 0.4s ease;
+width: 0%;
+}
+
+.prog-sub {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.65rem;
+color: var(–muted);
+margin-top: 0.4rem;
+}
+
+.check-group { margin-bottom: 1.5rem; }
+
+.check-group-title {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.6rem;
+letter-spacing: 0.25em;
+text-transform: uppercase;
+color: var(–muted);
+padding: 0.6rem 0;
+border-bottom: 1px solid var(–border);
+margin-bottom: 0.5rem;
+}
+
+.check-item {
+display: flex;
+align-items: center;
+gap: 0.8rem;
+padding: 0.7rem 0.8rem;
+cursor: pointer;
+transition: background 0.15s;
+border-radius: 2px;
+}
+
+.check-item:hover { background: var(–surface); }
+
+.check-box {
+width: 16px; height: 16px;
+border: 1.5px solid var(–border2);
+border-radius: 2px;
+flex-shrink: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+transition: all 0.15s;
+}
+
+.check-item.done .check-box {
+background: var(–proba);
+border-color: var(–proba);
+color: white;
+font-size: 0.6rem;
+}
+
+.check-item.done .check-label {
+text-decoration: line-through;
+color: var(–muted);
+opacity: 0.5;
+}
+
+.check-label {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.78rem;
+color: var(–text);
+line-height: 1.4;
+transition: all 0.15s;
+}
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+.home-menu { grid-template-columns: 1fr; }
+.top-bar { padding: 0.8rem 1rem; }
+.chapters-container, .detail-container, .planning-container, .check-container { padding: 1.5rem 1rem; }
+.day-row { grid-template-columns: 80px 1fr; }
+.home-title { font-size: 3.5rem; }
+}
+</style>
+
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- ══════════════════════════════════════
+     SCREEN: HOME
+══════════════════════════════════════ -->
+
+<div id="home" class="screen active">
+  <div class="home-bg"></div>
+  <div class="home-grid-lines"></div>
+  <div class="home-inner">
+    <div class="home-kicker">Terminale · Spécialité Maths · Bac 2026 · Coeff. 16</div>
+    <h1 class="home-title">
+      <span class="line1">RÉMI</span>
+      <span class="line2">LE GOAT</span>
+      <span class="line3">en mathématiques</span>
+    </h1>
+    <p class="home-sub">
+      5 semaines · Programme officiel Éduscol<br>
+      Clique sur ce que tu veux étudier. <strong>Va aussi profond que tu veux.</strong>
+    </p>
+
+```
+<div class="home-menu">
+  <div class="menu-card c-analyse" onclick="goTo('cat-analyse')">
+    <span class="mc-icon">📈</span>
+    <div class="mc-title">Analyse</div>
+    <div class="mc-sub">Suites · Limites · Dérivées<br>Exp & Ln · Convexité · Éq. Diff.</div>
+    <div class="mc-badge">6 chapitres</div>
+    <span class="mc-arrow">↗</span>
+  </div>
+
+  <div class="menu-card c-algebre" onclick="goTo('cat-algebre')">
+    <span class="mc-icon">🔺</span>
+    <div class="mc-title">Algèbre & Géométrie</div>
+    <div class="mc-sub">Combinatoire · Géométrie 3D<br>Produit scalaire · Plans & Droites</div>
+    <div class="mc-badge">3 chapitres</div>
+    <span class="mc-arrow">↗</span>
+  </div>
+
+  <div class="menu-card c-proba" onclick="goTo('cat-proba')">
+    <span class="mc-icon">🎲</span>
+    <div class="mc-title">Probabilités</div>
+    <div class="mc-sub">Variables aléatoires · Loi binomiale<br>Loi normale · Échantillonnage</div>
+    <div class="mc-badge">3 chapitres</div>
+    <span class="mc-arrow">↗</span>
+  </div>
+
+  <div class="menu-card c-algo" onclick="goTo('cat-algo')">
+    <span class="mc-icon">🐍</span>
+    <div class="mc-title">Algorithmique Python</div>
+    <div class="mc-sub">Boucles · Fonctions · Listes<br>Dichotomie · Simulation</div>
+    <div class="mc-badge">2 chapitres</div>
+    <span class="mc-arrow">↗</span>
+  </div>
+
+  <div class="menu-card c-planning" onclick="goTo('planning')">
+    <span class="mc-icon">📅</span>
+    <div class="mc-title">Planning 5 Semaines</div>
+    <div class="mc-sub">Programme jour par jour<br>Emploi du temps réaliste</div>
+    <div class="mc-badge">Semaine par semaine</div>
+    <span class="mc-arrow">↗</span>
+  </div>
+
+  <div class="menu-card c-methodo" onclick="goTo('methodo')">
+    <span class="mc-icon">🎯</span>
+    <div class="mc-title">Méthodo Bac</div>
+    <div class="mc-sub">Stratégie le jour J<br>Conseils + Checklist</div>
+    <div class="mc-badge">Le jour J</div>
+    <span class="mc-arrow">↗</span>
+  </div>
+</div>
+
+<div class="home-extras">
+  <button class="extra-btn" onclick="goTo('checklist')">✓ Checklist de progression</button>
+  <button class="extra-btn" onclick="goTo('formules')">∑ Mémo formules</button>
+  <button class="extra-btn" onclick="goTo('ressources')">🎥 Ressources & Annales</button>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN: CAT ANALYSE
+══════════════════════════════════════ -->
+
+<div id="cat-analyse" class="screen" style="--c: var(--analyse)">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goBack()">← Retour</button>
+    <div class="breadcrumb">Accueil → <span>Analyse</span></div>
+    <div class="top-logo" onclick="goTo('home')">RÉMI</div>
+  </div>
+  <div class="chapters-container">
+    <div class="screen-heading">
+      <div class="sh-cat">Analyse</div>
+      <h1>Analyse</h1>
+      <p class="sh-desc">Le cœur de l'épreuve. Clique sur un chapitre pour aller dans le détail.</p>
+    </div>
+    <div class="chap-list">
+      <div class="chap-card" style="--c:var(--analyse)" onclick="goTo('chap-suites')">
+        <div class="chap-num">01</div>
+        <div class="chap-icon">∑</div>
+        <div class="chap-info">
+          <div class="chap-name">Suites Numériques</div>
+          <div class="chap-tags">
+            <span class="tag tag-freq">Souvent au bac</span>
+            <span class="tag tag-diff2">Intermédiaire</span>
+          </div>
+        </div>
+        <div class="chap-meta">Arith. · Géom.<br>Récurrence · Limites</div>
+        <div class="chap-arrow">→</div>
+      </div>
+      <div class="chap-card" style="--c:var(--analyse)" onclick="goTo('chap-limites')">
+        <div class="chap-num">02</div>
+        <div class="chap-icon">lim</div>
+        <div class="chap-info">
+          <div class="chap-name">Limites de Fonctions</div>
+          <div class="chap-tags">
+            <span class="tag tag-freq">Souvent au bac</span>
+            <span class="tag tag-diff3">Difficile</span>
+          </div>
+        </div>
+        <div class="chap-meta">∞−∞ · 0/0 · Asymptotes<br>Gendarmes</div>
+        <div class="chap-arrow">→</div>
+      </div>
+      <div class="chap-card" style="--c:var(--analyse)" onclick="goTo('chap-derivees')">
+        <div class="chap-num">03</div>
+        <div class="chap-icon">f'</div>
+        <div class="chap-info">
+          <div class="chap-name">Dérivées & Variations</div>
+          <div class="chap-tags">
+            <span class="tag tag-freq">Toujours au bac</span>
+            <span class="tag tag-diff2">Intermédiaire</span>
+          </div>
+        </div>
+        <div class="chap-meta">Règles · Composée<br>Tableau · Tangente</div>
+        <div class="chap-arrow">→</div>
+      </div>
+      <div class="chap-card" style="--c:var(--analyse)" onclick="goTo('chap-expln')">
+        <div class="chap-num">04</div>
+        <div class="chap-icon">eˣ</div>
+        <div class="chap-info">
+          <div class="chap-name">Exponentielle & Logarithme</div>
+          <div class="chap-tags">
+            <span class="tag tag-freq">Toujours au bac</span>
+            <span class="tag tag-diff2">Intermédiaire</span>
+          </div>
+        </div>
+        <div class="chap-meta">Prop. · Dérivées<br>Croissances comparées</div>
+        <div class="chap-arrow">→</div>
+      </div>
+      <div class="chap-card" style="--c:var(--analyse)" onclick="goTo('chap-convexite')">
+        <div class="chap-num">05</div>
+        <div class="chap-icon">⌣</div>
+        <div class="chap-info">
+          <div class="chap-name">Convexité & Point d'Inflexion</div>
+          <div class="chap-tags">
+            <span class="tag tag-diff1">Accessible</span>
+          </div>
+        </div>
+        <div class="chap-meta">f'' · Tangentes<br>Point d'inflexion</div>
+        <div class="chap-arrow">→</div>
+      </div>
+      <div class="chap-card" style="--c:var(--analyse)" onclick="goTo('chap-eqdiff')">
+        <div class="chap-num">06</div>
+        <div class="chap-icon">y'</div>
+        <div class="chap-info">
+          <div class="chap-name">Équations Différentielles</div>
+          <div class="chap-tags">
+            <span class="tag tag-freq">Au bac</span>
+            <span class="tag tag-diff3">Difficile</span>
+          </div>
+        </div>
+        <div class="chap-meta">y'=ay · y'=ay+b<br>Condition initiale</div>
+        <div class="chap-arrow">→</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN: CAT ALGÈBRE
+══════════════════════════════════════ -->
+
+<div id="cat-algebre" class="screen" style="--c: var(--algebre)">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goBack()">← Retour</button>
+    <div class="breadcrumb">Accueil → <span>Algèbre & Géométrie</span></div>
+    <div class="top-logo" onclick="goTo('home')">RÉMI</div>
+  </div>
+  <div class="chapters-container">
+    <div class="screen-heading">
+      <div class="sh-cat">Algèbre & Géométrie</div>
+      <h1>Algèbre<br>&amp; Géométrie</h1>
+      <p class="sh-desc">Combinatoire, espace 3D, vecteurs. Au bac systématiquement.</p>
+    </div>
+    <div class="chap-list">
+      <div class="chap-card" style="--c:var(--algebre)" onclick="goTo('chap-combi')">
+        <div class="chap-num">01</div>
+        <div class="chap-icon">Cₙₖ</div>
+        <div class="chap-info">
+          <div class="chap-name">Combinatoire & Dénombrement</div>
+          <div class="chap-tags">
+            <span class="tag tag-freq">Au bac</span>
+            <span class="tag tag-diff2">Intermédiaire</span>
+          </div>
+        </div>
+        <div class="chap-meta">Arrangements · C(n,k)<br>Pascal · Binôme</div>
+        <div class="chap-arrow">→</div>
+      </div>
+      <div class="chap-card" style="--c:var(--algebre)" onclick="goTo('chap-geo3d')">
+        <div class="chap-num">02</div>
+        <div class="chap-icon">3D</div>
+        <div class="chap-info">
+          <div class="chap-name">Géométrie dans l'Espace</div>
+          <div class="chap-tags">
+            <span class="tag tag-freq">Au bac</span>
+            <span class="tag tag-diff3">Difficile</span>
+          </div>
+        </div>
+        <div class="chap-meta">Plans · Droites · Distance<br>Vecteur normal</div>
+        <div class="chap-arrow">→</div>
+      </div>
+      <div class="chap-card" style="--c:var(--algebre)" onclick="goTo('chap-scalaire')">
+        <div class="chap-num">03</div>
+        <div class="chap-icon">·</div>
+        <div class="chap-info">
+          <div class="chap-name">Produit Scalaire dans l'Espace</div>
+          <div class="chap-tags">
+            <span class="tag tag-diff2">Intermédiaire</span>
+          </div>
+        </div>
+        <div class="chap-meta">Orthogonalité · Norme<br>Applications</div>
+        <div class="chap-arrow">→</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN: CAT PROBA
+══════════════════════════════════════ -->
+
+<div id="cat-proba" class="screen" style="--c: var(--proba)">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goBack()">← Retour</button>
+    <div class="breadcrumb">Accueil → <span>Probabilités</span></div>
+    <div class="top-logo" onclick="goTo('home')">RÉMI</div>
+  </div>
+  <div class="chapters-container">
+    <div class="screen-heading">
+      <div class="sh-cat">Probabilités</div>
+      <h1>Probabilités</h1>
+      <p class="sh-desc">Toujours présent au bac. Loi binomiale et loi normale sont les deux stars.</p>
+    </div>
+    <div class="chap-list">
+      <div class="chap-card" style="--c:var(--proba)" onclick="goTo('chap-va')">
+        <div class="chap-num">01</div>
+        <div class="chap-icon">X</div>
+        <div class="chap-info">
+          <div class="chap-name">Variables Aléatoires Discrètes</div>
+          <div class="chap-tags">
+            <span class="tag tag-freq">Au bac</span>
+            <span class="tag tag-diff2">Intermédiaire</span>
+          </div>
+        </div>
+        <div class="chap-meta">E(X) · V(X) · σ<br>Loi de prob.</div>
+        <div class="chap-arrow">→</div>
+      </div>
+      <div class="chap-card" style="--c:var(--proba)" onclick="goTo('chap-binomiale')">
+        <div class="chap-num">02</div>
+        <div class="chap-icon">B(n,p)</div>
+        <div class="chap-info">
+          <div class="chap-name">Loi Binomiale & Bernoulli</div>
+          <div class="chap-tags">
+            <span class="tag tag-freq">Toujours au bac</span>
+            <span class="tag tag-diff3">Difficile</span>
+          </div>
+        </div>
+        <div class="chap-meta">C(n,k)·pᵏ·(1−p)ⁿ⁻ᵏ<br>E=np · V=np(1−p)</div>
+        <div class="chap-arrow">→</div>
+      </div>
+      <div class="chap-card" style="--c:var(--proba)" onclick="goTo('chap-normale')">
+        <div class="chap-num">03</div>
+        <div class="chap-icon">N(μ,σ)</div>
+        <div class="chap-info">
+          <div class="chap-name">Loi Normale & Échantillonnage</div>
+          <div class="chap-tags">
+            <span class="tag tag-freq">Au bac</span>
+            <span class="tag tag-diff3">Difficile</span>
+          </div>
+        </div>
+        <div class="chap-meta">Gauss · IC 95%<br>Intervalle de fluctuation</div>
+        <div class="chap-arrow">→</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN: CAT ALGO
+══════════════════════════════════════ -->
+
+<div id="cat-algo" class="screen" style="--c: var(--algo)">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goBack()">← Retour</button>
+    <div class="breadcrumb">Accueil → <span>Algorithmique</span></div>
+    <div class="top-logo" onclick="goTo('home')">RÉMI</div>
+  </div>
+  <div class="chapters-container">
+    <div class="screen-heading">
+      <div class="sh-cat">Algorithmique Python</div>
+      <h1>Algorithmique<br>& Python</h1>
+      <p class="sh-desc">Toujours présent au bac. Les exercices sont souvent accessibles et faciles à scorer.</p>
+    </div>
+    <div class="chap-list">
+      <div class="chap-card" style="--c:var(--algo)" onclick="goTo('chap-pybase')">
+        <div class="chap-num">01</div>
+        <div class="chap-icon">🐍</div>
+        <div class="chap-info">
+          <div class="chap-name">Python — Bases & Structures</div>
+          <div class="chap-tags">
+            <span class="tag tag-freq">Au bac</span>
+            <span class="tag tag-diff1">Accessible</span>
+          </div>
+        </div>
+        <div class="chap-meta">Variables · Boucles<br>Fonctions · Listes</div>
+        <div class="chap-arrow">→</div>
+      </div>
+      <div class="chap-card" style="--c:var(--algo)" onclick="goTo('chap-algos')">
+        <div class="chap-num">02</div>
+        <div class="chap-icon">↗</div>
+        <div class="chap-info">
+          <div class="chap-name">Algorithmes Mathématiques</div>
+          <div class="chap-tags">
+            <span class="tag tag-freq">Au bac</span>
+            <span class="tag tag-diff2">Intermédiaire</span>
+          </div>
+        </div>
+        <div class="chap-meta">Dichotomie · Seuil<br>Tri · Simulation</div>
+        <div class="chap-arrow">→</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CHAPITRE: SUITES
+══════════════════════════════════════ -->
+
+<div id="chap-suites" class="screen" style="--c: var(--analyse)">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goBack()">← Retour</button>
+    <div class="breadcrumb">Analyse → <span>Suites Numériques</span></div>
+    <div class="top-logo" onclick="goTo('home')">RÉMI</div>
+  </div>
+  <div class="detail-container">
+    <div class="screen-heading">
+      <div class="sh-cat">Analyse · Chapitre 01</div>
+      <h1>Suites<br>Numériques</h1>
+    </div>
+
+```
+<div class="notion-section">
+  <div class="notion-section-header" onclick="toggleSection(this)">
+    <span class="ns-icon">📐</span>
+    <span class="ns-title">Suite arithmétique</span>
+    <span class="ns-toggle">+</span>
+  </div>
+  <div class="notion-section-body">
+    <p class="body-text">Une suite <strong>(uₙ)</strong> est arithmétique de raison <strong>r</strong> si chaque terme est obtenu en ajoutant r au précédent : <strong>uₙ₊₁ = uₙ + r</strong>.</p>
+    <div class="formula-block">
+      <span class="formula-label">Formules suite arithmétique</span>
+      uₙ = u₀ + n×r<br>
+      uₙ = uₚ + (n−p)×r<br>
+      Somme des (n+1) premiers termes :<br>
+      S = (n+1) × (u₀ + uₙ) / 2
+    </div>
+    <div class="exemple-box">
+      <div class="exemple-header">Exemple résolu · Type bac</div>
+      <div class="exemple-body">
+        <span class="q">Soit (uₙ) une suite arith. avec u₀ = 3 et r = 5. Calculer u₁₀ et S = u₀+…+u₁₀.</span>
+        u₁₀ = 3 + 10×5 = <span class="r">53</span><br>
+        S = 11 × (3 + 53)/2 = 11 × 28 = <span class="r">308</span>
+      </div>
+    </div>
+    <div class="piege-box">
+      <div class="piege-title">⚠ Piège fréquent</div>
+      <div class="piege-text">La somme de u₀ à uₙ contient (n+1) termes, pas n. Ne pas oublier le +1 dans la formule.</div>
+    </div>
+  </div>
+</div>
+
+<div class="notion-section">
+  <div class="notion-section-header" onclick="toggleSection(this)">
+    <span class="ns-icon">🔁</span>
+    <span class="ns-title">Suite géométrique</span>
+    <span class="ns-toggle">+</span>
+  </div>
+  <div class="notion-section-body">
+    <p class="body-text">Une suite est géométrique de raison <strong>q ≠ 0</strong> si : <strong>uₙ₊₁ = q × uₙ</strong>. La raison q peut être négative, ce qui fait alterner les signes.</p>
+    <div class="formula-block">
+      <span class="formula-label">Formules suite géométrique</span>
+      uₙ = u₀ × qⁿ<br>
+      Somme (q ≠ 1) : S = u₀ × (1 − qⁿ⁺¹) / (1 − q)<br>
+      Si q = 1 : S = (n+1) × u₀
+    </div>
+    <div class="exemple-box">
+      <div class="exemple-header">Exemple résolu · Capital avec intérêts</div>
+      <div class="exemple-body">
+        <span class="q">Un capital de 1000€ est placé à 3% par an. Quel capital après 10 ans ?</span>
+        uₙ = 1000 × 1.03ⁿ<br>
+        u₁₀ = 1000 × 1.03¹⁰ ≈ <span class="r">1343.92€</span>
+      </div>
+    </div>
+    <div class="astuce-box">
+      <div class="astuce-title">💡 Astuce</div>
+      <div class="astuce-text">Pour prouver qu'une suite est géométrique : montre que uₙ₊₁/uₙ = q (constante). Si c'est le cas pour tout n, c'est bon.</div>
+    </div>
+  </div>
+</div>
+
+<div class="notion-section">
+  <div class="notion-section-header" onclick="toggleSection(this)">
+    <span class="ns-icon">🔂</span>
+    <span class="ns-title">Raisonnement par récurrence</span>
+    <span class="ns-toggle">+</span>
+  </div>
+  <div class="notion-section-body">
+    <p class="body-text">La récurrence sert à démontrer qu'une propriété P(n) est vraie pour tout entier n ≥ n₀.</p>
+    <div class="steps-list">
+      <div class="step-item">
+        <div class="step-n">①</div>
+        <div class="step-text"><strong>Initialisation :</strong> Vérifier que P(n₀) est vraie (calcul direct, souvent n₀ = 0 ou 1).</div>
+      </div>
+      <div class="step-item">
+        <div class="step-n">②</div>
+        <div class="step-text"><strong>Hérédité :</strong> Supposer que P(n) est vraie pour un certain n ≥ n₀ (hypothèse de récurrence). Puis démontrer que P(n+1) est vraie.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-n">③</div>
+        <div class="step-text"><strong>Conclusion :</strong> "Par le principe de récurrence, P(n) est vraie pour tout n ≥ n₀."</div>
+      </div>
+    </div>
+    <div class="piege-box">
+      <div class="piege-title">⚠ Piège classique au bac</div>
+      <div class="piege-text">Oublier d'initialiser, ou oublier de conclure. Les deux étapes doivent être explicitement rédigées. Le correcteur vérifie les trois étapes.</div>
+    </div>
+    <div class="yt-section">
+      <span class="yt-label-head">Vidéos recommandées</span>
+      <div class="yt-links">
+        <a href="https://www.youtube.com/@mathsettiques" target="_blank" class="yt-link">
+          <div class="yt-dot"></div>
+          <div class="yt-text">Raisonnement par récurrence — cours complet<span class="yt-ch">M@ths et Tiques · Yvan Monka</span></div>
+        </a>
+        <a href="https://www.youtube.com/@hedacademy" target="_blank" class="yt-link">
+          <div class="yt-dot"></div>
+          <div class="yt-text">Récurrence — exercices type bac corrigés<span class="yt-ch">HedAcademy</span></div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="notion-section">
+  <div class="notion-section-header" onclick="toggleSection(this)">
+    <span class="ns-icon">∞</span>
+    <span class="ns-title">Limites de suites & suites définies par récurrence</span>
+    <span class="ns-toggle">+</span>
+  </div>
+  <div class="notion-section-body">
+    <div class="formula-block">
+      <span class="formula-label">Limites de référence</span>
+      lim qⁿ = 0 si |q| &lt; 1<br>
+      lim qⁿ = +∞ si q &gt; 1<br>
+      lim n^k = +∞ pour tout k &gt; 0<br>
+      lim (1+1/n)ⁿ = e ≈ 2.718
+    </div>
+    <p class="body-text">Pour une suite définie par <strong>uₙ₊₁ = f(uₙ)</strong> : si (uₙ) converge vers L, alors <strong>f(L) = L</strong> (L est un point fixe de f). On cherche d'abord les points fixes, puis on étudie la monotonie.</p>
+    <div class="astuce-box">
+      <div class="astuce-title">💡 Méthode graphique</div>
+      <div class="astuce-text">Représenter la courbe de f et la droite y=x. Les intersections sont les points fixes. La "toile d'araignée" montre si la suite converge ou diverge.</div>
+    </div>
+    <div class="yt-section">
+      <span class="yt-label-head">Vidéo recommandée</span>
+      <div class="yt-links">
+        <a href="https://www.youtube.com/@jacompris-maths" target="_blank" class="yt-link">
+          <div class="yt-dot"></div>
+          <div class="yt-text">Suites définies par récurrence — point fixe et convergence<span class="yt-ch">J'ai Compris Maths</span></div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CHAPITRE: LIMITES
+══════════════════════════════════════ -->
+
+<div id="chap-limites" class="screen" style="--c: var(--analyse)">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goBack()">← Retour</button>
+    <div class="breadcrumb">Analyse → <span>Limites de Fonctions</span></div>
+    <div class="top-logo" onclick="goTo('home')">RÉMI</div>
+  </div>
+  <div class="detail-container">
+    <div class="screen-heading">
+      <div class="sh-cat">Analyse · Chapitre 02</div>
+      <h1>Limites<br>de Fonctions</h1>
+    </div>
+
+```
+<div class="notion-section">
+  <div class="notion-section-header" onclick="toggleSection(this)">
+    <span class="ns-icon">→</span>
+    <span class="ns-title">Définition & notations</span>
+    <span class="ns-toggle">+</span>
+  </div>
+  <div class="notion-section-body">
+    <p class="body-text">La limite de f en a est la valeur dont f(x) se rapproche quand x s'approche de a. On note <strong>lim_{x→a} f(x) = L</strong>.</p>
+    <div class="formula-block">
+      <span class="formula-label">Règles opératoires sur les limites</span>
+      lim(f+g) = lim f + lim g<br>
+      lim(f×g) = lim f × lim g<br>
+      lim(f/g) = lim f / lim g  (si lim g ≠ 0)<br>
+      Gendarmes : g≤f≤h et lim g=lim h=L ⟹ lim f=L
+    </div>
+  </div>
+</div>
+
+<div class="notion-section">
+  <div class="notion-section-header" onclick="toggleSection(this)">
+    <span class="ns-icon">⚡</span>
+    <span class="ns-title">Formes indéterminées — comment les lever</span>
+    <span class="ns-toggle">+</span>
+  </div>
+  <div class="notion-section-body">
+    <p class="body-text">Quand on obtient ∞/∞, 0/0, ∞−∞ ou 0×∞ : il faut <strong>transformer</strong> l'expression avant de conclure.</p>
+    <div class="steps-list">
+      <div class="step-item">
+        <div class="step-n">∞/∞</div>
+        <div class="step-text"><strong>Polynômes ou fractions rationnelles :</strong> factoriser numérateur ET dénominateur par le terme de plus haut degré.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-n">∞−∞</div>
+        <div class="step-text"><strong>Factoriser</strong> par le terme dominant, ou <strong>utiliser le conjugué</strong> pour les expressions avec des racines carrées.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-n">0/0</div>
+        <div class="step-text"><strong>Simplifier</strong> la fraction (factoriser), ou utiliser le taux d'accroissement (limite de la dérivée).</div>
+      </div>
+      <div class="step-item">
+        <div class="step-n">0×∞</div>
+        <div class="step-text"><strong>Réécrire</strong> comme 0/(1/∞) ou ∞/(1/0) pour se ramener à une forme quotient.</div>
+      </div>
+    </div>
+    <div class="exemple-box">
+      <div class="exemple-header">Exemple résolu — Forme ∞/∞</div>
+      <div class="exemple-body">
+        <span class="q">Calculer lim_{x→+∞} (3x²−2x+1) / (x²+5)</span>
+        Factoriser par x² : (x²(3−2/x+1/x²)) / (x²(1+5/x²))<br>
+        = (3−2/x+1/x²) / (1+5/x²)<br>
+        Quand x→+∞, 1/x→0 donc = <span class="r">3/1 = 3</span>
+      </div>
+    </div>
+    <div class="yt-section">
+      <span class="yt-label-head">Vidéos recommandées</span>
+      <div class="yt-links">
+        <a href="https://www.youtube.com/@mathsettiques" target="_blank" class="yt-link">
+          <div class="yt-dot"></div>
+          <div class="yt-text">Levée de formes indéterminées — toutes les techniques<span class="yt-ch">M@ths et Tiques · Yvan Monka</span></div>
+        </a>
+        <a href="https://www.youtube.com/@hedacademy" target="_blank" class="yt-link">
+          <div class="yt-dot"></div>
+          <div class="yt-text">Limites et asymptotes — exercices type bac<span class="yt-ch">HedAcademy</span></div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="notion-section">
+  <div class="notion-section-header" onclick="toggleSection(this)">
+    <span class="ns-icon">—</span>
+    <span class="ns-title">Asymptotes</span>
+    <span class="ns-toggle">+</span>
+  </div>
+  <div class="notion-section-body">
+    <div class="formula-block">
+      <span class="formula-label">Types d'asymptotes</span>
+      Horizontale y=L : lim_{x→±∞} f(x) = L<br>
+      Verticale x=a  : lim_{x→a} f(x) = ±∞<br>
+      Oblique y=ax+b : lim_{x→±∞} [f(x)−(ax+b)] = 0<br>
+      ↳ Trouver a = lim f(x)/x, puis b = lim [f(x)−ax]
+    </div>
+    <div class="piege-box">
+      <div class="piege-title">⚠ Piège</div>
+      <div class="piege-text">Une courbe PEUT couper son asymptote horizontale. L'asymptote décrit le comportement à l'infini, pas partout.</div>
+    </div>
+  </div>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CHAPITRE: DÉRIVÉES
+══════════════════════════════════════ -->
+
+<div id="chap-derivees" class="screen" style="--c: var(--analyse)">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goBack()">← Retour</button>
+    <div class="breadcrumb">Analyse → <span>Dérivées & Variations</span></div>
+    <div class="top-logo" onclick="goTo('home')">RÉMI</div>
+  </div>
+  <div class="detail-container">
+    <div class="screen-heading">
+      <div class="sh-cat">Analyse · Chapitre 03</div>
+      <h1>Dérivées<br>&amp; Variations</h1>
+    </div>
+
+```
+<div class="notion-section">
+  <div class="notion-section-header" onclick="toggleSection(this)">
+    <span class="ns-icon">📋</span>
+    <span class="ns-title">Table complète des dérivées usuelles</span>
+    <span class="ns-toggle">+</span>
+  </div>
+  <div class="notion-section-body">
+    <div class="formula-block">
+      <span class="formula-label">À mémoriser absolument</span>
+      f(x) = k       →  f'(x) = 0<br>
+      f(x) = xⁿ      →  f'(x) = n·xⁿ⁻¹<br>
+      f(x) = √x      →  f'(x) = 1/(2√x)<br>
+      f(x) = 1/x     →  f'(x) = −1/x²<br>
+      f(x) = eˣ      →  f'(x) = eˣ<br>
+      f(x) = ln(x)   →  f'(x) = 1/x<br>
+      f(x) = sin(x)  →  f'(x) = cos(x)<br>
+      f(x) = cos(x)  →  f'(x) = −sin(x)
+    </div>
+    <div class="formula-block">
+      <span class="formula-label">Règles de calcul</span>
+      (u + v)' = u' + v'<br>
+      (ku)'    = k·u'<br>
+      (u·v)'   = u'v + uv'<br>
+      (u/v)'   = (u'v − uv') / v²<br>
+      (f∘g)'(x) = g'(x) · f'(g(x))
+    </div>
+    <div class="formula-block">
+      <span class="formula-label">Compositions fréquentes au bac</span>
+      (e^u)'    = u'·e^u<br>
+      (ln u)'   = u'/u<br>
+      (uⁿ)'     = n·u'·uⁿ⁻¹<br>
+      (√u)'     = u'/(2√u)
+    </div>
+  </div>
+</div>
+
+<div class="notion-section">
+  <div class="notion-section-header" onclick="toggleSection(this)">
+    <span class="ns-icon">📊</span>
+    <span class="ns-title">Tableau de variations — méthode</span>
+    <span class="ns-toggle">+</span>
+  </div>
+  <div class="notion-section-body">
+    <div class="steps-list">
+      <div class="step-item"><div class="step-n">①</div><div class="step-text">Calculer f'(x)</div></div>
+      <div class="step-item"><div class="step-n">②</div><div class="step-text">Résoudre f'(x) = 0. Ces solutions sont les <strong>points critiques</strong>.</div></div>
+      <div class="step-item"><div class="step-n">③</div><div class="step-text">Étudier le <strong>signe de f'(x)</strong> entre les points critiques (tableau de signe).</div></div>
+      <div class="step-item"><div class="step-n">④</div><div class="step-text">f'(x) > 0 ⟹ f croissante · f'(x) < 0 ⟹ f décroissante.</div></div>
+      <div class="step-item"><div class="step-n">⑤</div><div class="step-text">Calculer f aux bornes et aux points critiques pour remplir le tableau.</div></div>
+    </div>
+    <div class="astuce-box">
+      <div class="astuce-title">💡 Extremum local</div>
+      <div class="astuce-text">Si f'(a)=0 et f' change de signe en a : f admet un extremum local en a. Si f' passe de + à − : maximum local. Si f' passe de − à + : minimum local.</div>
+    </div>
+  </div>
+</div>
+
+<div class="notion-section">
+  <div class="notion-section-header" onclick="toggleSection(this)">
+    <span class="ns-icon">📏</span>
+    <span class="ns-title">Équation de la tangente</span>
+    <span class="ns-toggle">+</span>
+  </div>
+  <div class="notion-section-body">
+    <div class="formula-block">
+      <span class="formula-label">Tangente en x = a</span>
+      y = f'(a) × (x − a) + f(a)<br><br>
+      Pente = f'(a)<br>
+      Passe par le point (a, f(a))
+    </div>
+    <div class="exemple-box">
+      <div class="exemple-header">Exemple résolu</div>
+      <div class="exemple-body">
+        <span class="q">Tangente à f(x) = x² − 3x + 2 en x = 1</span>
+        f'(x) = 2x − 3 → f'(1) = −1<br>
+        f(1) = 1 − 3 + 2 = 0<br>
+        Tangente : y = <span class="r">−1(x−1) + 0 = −x + 1</span>
+      </div>
+    </div>
+    <div class="yt-section">
+      <span class="yt-label-head">Vidéos recommandées</span>
+      <div class="yt-links">
+        <a href="https://www.youtube.com/@mathsettiques" target="_blank" class="yt-link">
+          <div class="yt-dot"></div>
+          <div class="yt-text">Dérivée d'une composée — toutes les formules<span class="yt-ch">M@ths et Tiques · Yvan Monka</span></div>
+        </a>
+        <a href="https://www.youtube.com/@jacompris-maths" target="_blank" class="yt-link">
+          <div class="yt-dot"></div>
+          <div class="yt-text">Tableau de variations complet — méthode pas à pas<span class="yt-ch">J'ai Compris Maths</span></div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CHAPITRE: EXP LN
+══════════════════════════════════════ -->
+
+<div id="chap-expln" class="screen" style="--c: var(--analyse)">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goBack()">← Retour</button>
+    <div class="breadcrumb">Analyse → <span>Exponentielle & Logarithme</span></div>
+    <div class="top-logo" onclick="goTo('home')">RÉMI</div>
+  </div>
+  <div class="detail-container">
+    <div class="screen-heading">
+      <div class="sh-cat">Analyse · Chapitre 04</div>
+      <h1>Exponentielle<br>&amp; Logarithme</h1>
+    </div>
+
+```
+<div class="notion-section">
+  <div class="notion-section-header" onclick="toggleSection(this)">
+    <span class="ns-icon">eˣ</span>
+    <span class="ns-title">Fonction exponentielle — tout ce qu'il faut savoir</span>
+    <span class="ns-toggle">+</span>
+  </div>
+  <div class="notion-section-body">
+    <div class="formula-block">
+      <span class="formula-label">Propriétés algébriques</span>
+      e^(a+b) = eᵃ × eᵇ<br>
+      e^(a−b) = eᵃ / eᵇ<br>
+      e^(−x)  = 1/eˣ<br>
+      e^0     = 1  ·  e^1 = e ≈ 2.718<br>
+      (eˣ)'   = eˣ  ·  (e^u)' = u'·e^u
+    </div>
+    <div class="formula-block">
+      <span class="formula-label">Limites & croissances comparées</span>
+      lim_{x→+∞} eˣ = +∞<br>
+      lim_{x→−∞} eˣ = 0<br>
+      lim_{x→+∞} xⁿ/eˣ = 0  (eˣ "bat" tout polynôme)<br>
+      lim_{x→+∞} eˣ/xⁿ = +∞
+    </div>
+    <div class="piege-box">
+      <div class="piege-title">⚠ Piège classique</div>
+      <div class="piege-text">eˣ⁺ʸ ≠ eˣ + eʸ  et  e²ˣ = (eˣ)² mais e^(x²) ≠ (eˣ)². Attention aux exposants composés.</div>
+    </div>
+  </div>
+</div>
+
+<div class="notion-section">
+  <div class="notion-section-header" onclick="toggleSection(this)">
+    <span class="ns-icon">ln</span>
+    <span class="ns-title">Fonction logarithme népérien</span>
+    <span class="ns-toggle">+</span>
+  </div>
+  <div class="notion-section-body">
+    <div class="formula-block">
+      <span class="formula-label">Propriétés algébriques</span>
+      ln(ab) = ln a + ln b  (a,b > 0)<br>
+      ln(a/b) = ln a − ln b<br>
+      ln(aⁿ) = n·ln(a)<br>
+      ln(1)   = 0  ·  ln(e) = 1<br>
+      e^(ln x) = x  et  ln(eˣ) = x<br>
+      (ln x)' = 1/x  ·  (ln u)' = u'/u
+    </div>
+    <div class="formula-block">
+      <span class="formula-label">Limites & croissances comparées</span>
+      lim_{x→+∞} ln x = +∞<br>
+      lim_{x→0+} ln x = −∞<br>
+      lim_{x→+∞} ln(x)/x = 0  (ln bat tout polynôme)<br>
+      lim_{x→0+} x·ln(x) = 0
+    </div>
+    <div class="astuce-box">
+      <div class="astuce-title">💡 Résoudre eˣ = k ou ln(x) = k</div>
+      <div class="astuce-text">eˣ = k ⟺ x = ln(k)  (k > 0)<br>ln(x) = k ⟺ x = eᵏ<br>Toujours vérifier le domaine de définition (x > 0 pour ln).</div>
+    </div>
+    <div class="yt-section">
+      <span class="yt-label-head">Vidéos recommandées</span>
+      <div class="yt-links">
+        <a href="https://www.youtube.com/@mathsettiques" target="_blank" class="yt-link">
+          <div class="yt-dot"></div>
+          <div class="yt-text">Fonction exponentielle — cours complet terminale<span class="yt-ch">M@ths et Tiques · Yvan Monka</span></div>
+        </a>
+        <a href="https://www.youtube.com/@hedacademy" target="_blank" class="yt-link">
+          <div class="yt-dot"></div>
+          <div class="yt-text">Fonction ln — propriétés et exercices type bac<span class="yt-ch">HedAcademy</span></div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CHAPITRE: CONVEXITÉ
+══════════════════════════════════════ -->
+
+<div id="chap-convexite" class="screen" style="--c: var(--analyse)">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goBack()">← Retour</button>
+    <div class="breadcrumb">Analyse → <span>Convexité</span></div>
+    <div class="top-logo" onclick="goTo('home')">RÉMI</div>
+  </div>
+  <div class="detail-container">
+    <div class="screen-heading"><div class="sh-cat">Analyse · Chapitre 05</div><h1>Convexité &<br>Inflexion</h1></div>
+    <div class="notion-section">
+      <div class="notion-section-header" onclick="toggleSection(this)">
+        <span class="ns-icon">⌣</span><span class="ns-title">Définition et critères</span><span class="ns-toggle">+</span>
+      </div>
+      <div class="notion-section-body">
+        <div class="formula-block">
+          <span class="formula-label">Critères de convexité via f''</span>
+          f convexe sur I  ⟺  f''(x) ≥ 0 sur I<br>
+          f concave sur I  ⟺  f''(x) ≤ 0 sur I<br>
+          Convexe = courbe AU-DESSUS de ses tangentes<br>
+          Concave = courbe EN-DESSOUS de ses tangentes
+        </div>
+        <div class="formula-block">
+          <span class="formula-label">Point d'inflexion</span>
+          En a : f''(a) = 0 ET f'' change de signe en a<br>
+          ⟹ La courbe traverse sa tangente en a<br>
+          Tangente en a : y = f'(a)(x−a) + f(a)
+        </div>
+        <div class="steps-list">
+          <div class="step-item"><div class="step-n">①</div><div class="step-text">Calculer f''(x)</div></div>
+          <div class="step-item"><div class="step-n">②</div><div class="step-text">Résoudre f''(x) = 0 → candidats point d'inflexion</div></div>
+          <div class="step-item"><div class="step-n">③</div><div class="step-text">Vérifier que f'' change de signe : tableau de signe de f''</div></div>
+          <div class="step-item"><div class="step-n">④</div><div class="step-text">Si oui, c'est bien un point d'inflexion</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CHAPITRE: ÉQ. DIFF.
+══════════════════════════════════════ -->
+
+<div id="chap-eqdiff" class="screen" style="--c: var(--analyse)">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goBack()">← Retour</button>
+    <div class="breadcrumb">Analyse → <span>Équations Différentielles</span></div>
+    <div class="top-logo" onclick="goTo('home')">RÉMI</div>
+  </div>
+  <div class="detail-container">
+    <div class="screen-heading"><div class="sh-cat">Analyse · Chapitre 06</div><h1>Équations<br>Différentielles</h1></div>
+    <div class="notion-section">
+      <div class="notion-section-header" onclick="toggleSection(this)">
+        <span class="ns-icon">y'=ay</span><span class="ns-title">Équation y' = ay</span><span class="ns-toggle">+</span>
+      </div>
+      <div class="notion-section-body">
+        <div class="formula-block">
+          <span class="formula-label">Solution générale</span>
+          y' = ay  ⟹  y(x) = C·e^(ax), C ∈ ℝ<br>
+          Condition initiale y(0) = y₀ ⟹ C = y₀<br>
+          ⟹ y(x) = y₀·e^(ax)
+        </div>
+        <div class="exemple-box">
+          <div class="exemple-header">Exemple type bac</div>
+          <div class="exemple-body">
+            <span class="q">y' = 3y avec y(0) = 2. Trouver y(x).</span>
+            Solution générale : y = C·e^(3x)<br>
+            Condition : y(0) = C = 2<br>
+            Réponse : <span class="r">y(x) = 2·e^(3x)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notion-section">
+      <div class="notion-section-header" onclick="toggleSection(this)">
+        <span class="ns-icon">y'=ay+b</span><span class="ns-title">Équation y' = ay + b</span><span class="ns-toggle">+</span>
+      </div>
+      <div class="notion-section-body">
+        <div class="formula-block">
+          <span class="formula-label">Solution générale</span>
+          y' = ay+b ⟹ solution particulière : y* = −b/a<br>
+          Solution générale : y(x) = C·e^(ax) − b/a<br>
+          Condition y(0) = y₀ ⟹ C = y₀ + b/a<br>
+          Si a &lt; 0 : lim_{x→+∞} y(x) = −b/a  (palier)
+        </div>
+        <div class="piege-box">
+          <div class="piege-title">⚠ Méthode à suivre impérativement</div>
+          <div class="piege-text">1. Trouver la solution particulière constante (poser y'=0, résoudre). 2. Écrire la solution générale. 3. Appliquer la condition initiale pour trouver C.</div>
+        </div>
+        <div class="yt-section">
+          <span class="yt-label-head">Vidéos recommandées</span>
+          <div class="yt-links">
+            <a href="https://www.youtube.com/@mathsettiques" target="_blank" class="yt-link">
+              <div class="yt-dot"></div>
+              <div class="yt-text">Équations différentielles — cours et méthode<span class="yt-ch">M@ths et Tiques · Yvan Monka</span></div>
+            </a>
+            <a href="https://www.youtube.com/@hedacademy" target="_blank" class="yt-link">
+              <div class="yt-dot"></div>
+              <div class="yt-text">Équations différentielles — exercices type bac<span class="yt-ch">HedAcademy</span></div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CHAPITRE: COMBINATOIRE
+══════════════════════════════════════ -->
+
+<div id="chap-combi" class="screen" style="--c: var(--algebre)">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goBack()">← Retour</button>
+    <div class="breadcrumb">Algèbre → <span>Combinatoire</span></div>
+    <div class="top-logo" onclick="goTo('home')">RÉMI</div>
+  </div>
+  <div class="detail-container">
+    <div class="screen-heading"><div class="sh-cat">Algèbre · Chapitre 01</div><h1>Combinatoire<br>&amp; Dénombrement</h1></div>
+    <div class="notion-section">
+      <div class="notion-section-header" onclick="toggleSection(this)">
+        <span class="ns-icon">×</span><span class="ns-title">Principe multiplicatif & p-uplets</span><span class="ns-toggle">+</span>
+      </div>
+      <div class="notion-section-body">
+        <p class="body-text">Si une expérience se déroule en k étapes avec respectivement n₁, n₂, …, nₖ choix indépendants, le nombre total de possibilités est <strong>n₁ × n₂ × … × nₖ</strong>.</p>
+        <div class="formula-block">
+          <span class="formula-label">p-uplets (ordre important, répétition autorisée)</span>
+          Nombre de listes de p éléments dans {1,…,n} : nᵖ<br>
+          Ex : mots de 3 lettres dans {A,B,C} : 3³ = 27
+        </div>
+      </div>
+    </div>
+    <div class="notion-section">
+      <div class="notion-section-header" onclick="toggleSection(this)">
+        <span class="ns-icon">Cₙₖ</span><span class="ns-title">Combinaisons C(n,k)</span><span class="ns-toggle">+</span>
+      </div>
+      <div class="notion-section-body">
+        <div class="formula-block">
+          <span class="formula-label">Formule et propriétés</span>
+          C(n,k) = n! / [k! × (n−k)!]<br>
+          C(n,0) = C(n,n) = 1<br>
+          C(n,1) = n<br>
+          C(n,k) = C(n,n−k)  (symétrie)<br>
+          C(n,k) + C(n,k+1) = C(n+1,k+1)  (Pascal)<br>
+          (a+b)ⁿ = Σ_{k=0}^{n} C(n,k)·aᵏ·b^(n-k)
+        </div>
+        <div class="exemple-box">
+          <div class="exemple-header">Exemple — Comité de 3 parmi 7</div>
+          <div class="exemple-body">
+            <span class="q">Combien de comités de 3 personnes peut-on former parmi 7 ?</span>
+            C(7,3) = 7!/(3!×4!) = (7×6×5)/(3×2×1) = <span class="r">35</span>
+          </div>
+        </div>
+        <div class="yt-section">
+          <span class="yt-label-head">Vidéos recommandées</span>
+          <div class="yt-links">
+            <a href="https://www.youtube.com/@mathsettiques" target="_blank" class="yt-link">
+              <div class="yt-dot"></div>
+              <div class="yt-text">Combinatoire — p-uplets, arrangements, combinaisons<span class="yt-ch">M@ths et Tiques · Yvan Monka</span></div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CHAPITRE: GEO 3D
+══════════════════════════════════════ -->
+
+<div id="chap-geo3d" class="screen" style="--c: var(--algebre)">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goBack()">← Retour</button>
+    <div class="breadcrumb">Algèbre → <span>Géométrie 3D</span></div>
+    <div class="top-logo" onclick="goTo('home')">RÉMI</div>
+  </div>
+  <div class="detail-container">
+    <div class="screen-heading"><div class="sh-cat">Algèbre · Chapitre 02</div><h1>Géométrie<br>dans l'Espace</h1></div>
+    <div class="notion-section">
+      <div class="notion-section-header" onclick="toggleSection(this)">
+        <span class="ns-icon">→</span><span class="ns-title">Droites dans l'espace</span><span class="ns-toggle">+</span>
+      </div>
+      <div class="notion-section-body">
+        <div class="formula-block">
+          <span class="formula-label">Représentation paramétrique d'une droite</span>
+          Droite passant par A(xₐ,yₐ,zₐ) de vecteur directeur u⃗(l,m,n) :<br>
+          x = xₐ + tl<br>
+          y = yₐ + tm    (t ∈ ℝ)<br>
+          z = zₐ + tn
+        </div>
+      </div>
+    </div>
+    <div class="notion-section">
+      <div class="notion-section-header" onclick="toggleSection(this)">
+        <span class="ns-icon">▭</span><span class="ns-title">Plans dans l'espace</span><span class="ns-toggle">+</span>
+      </div>
+      <div class="notion-section-body">
+        <div class="formula-block">
+          <span class="formula-label">Équation cartésienne d'un plan</span>
+          ax + by + cz + d = 0<br>
+          Vecteur normal au plan : n⃗ = (a, b, c)<br>
+          Pour trouver d : substituer les coordonnées d'un point du plan<br><br>
+          Distance de M(x₀,y₀,z₀) au plan :<br>
+          d = |ax₀+by₀+cz₀+d| / √(a²+b²+c²)
+        </div>
+        <div class="steps-list">
+          <div class="step-item"><div class="step-n">①</div><div class="step-text">Trouver 2 vecteurs directeurs u⃗ et v⃗ du plan</div></div>
+          <div class="step-item"><div class="step-n">②</div><div class="step-text">Calculer n⃗ = (a,b,c) tel que n⃗ ⊥ u⃗ et n⃗ ⊥ v⃗ (i.e. n⃗·u⃗=0 et n⃗·v⃗=0)</div></div>
+          <div class="step-item"><div class="step-n">③</div><div class="step-text">Écrire ax+by+cz+d=0 et trouver d avec un point connu du plan</div></div>
+        </div>
+        <div class="yt-section">
+          <span class="yt-label-head">Vidéos recommandées</span>
+          <div class="yt-links">
+            <a href="https://www.youtube.com/@mathsettiques" target="_blank" class="yt-link">
+              <div class="yt-dot"></div>
+              <div class="yt-text">Géométrie dans l'espace — droites et plans<span class="yt-ch">M@ths et Tiques · Yvan Monka</span></div>
+            </a>
+            <a href="https://www.youtube.com/@hedacademy" target="_blank" class="yt-link">
+              <div class="yt-dot"></div>
+              <div class="yt-text">Distance point-plan et vecteur normal<span class="yt-ch">HedAcademy</span></div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CHAPITRE: PRODUIT SCALAIRE
+══════════════════════════════════════ -->
+
+<div id="chap-scalaire" class="screen" style="--c: var(--algebre)">
+  <div class="top-bar"><button class="back-btn" onclick="goBack()">← Retour</button><div class="breadcrumb">Algèbre → <span>Produit Scalaire</span></div><div class="top-logo" onclick="goTo('home')">RÉMI</div></div>
+  <div class="detail-container">
+    <div class="screen-heading"><div class="sh-cat">Algèbre · Chapitre 03</div><h1>Produit<br>Scalaire</h1></div>
+    <div class="notion-section">
+      <div class="notion-section-header" onclick="toggleSection(this)"><span class="ns-icon">·</span><span class="ns-title">Définition et calcul</span><span class="ns-toggle">+</span></div>
+      <div class="notion-section-body">
+        <div class="formula-block">
+          <span class="formula-label">Formules du produit scalaire</span>
+          u⃗·v⃗ = ‖u⃗‖·‖v⃗‖·cos(θ)  (θ = angle entre u⃗ et v⃗)<br>
+          En coordonnées : u⃗(x₁,y₁,z₁)·v⃗(x₂,y₂,z₂) = x₁x₂+y₁y₂+z₁z₂<br>
+          ‖u⃗‖² = u⃗·u⃗ = x²+y²+z²<br>
+          u⃗ ⊥ v⃗  ⟺  u⃗·v⃗ = 0
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CHAPITRE: VA DISCRÈTES
+══════════════════════════════════════ -->
+
+<div id="chap-va" class="screen" style="--c: var(--proba)">
+  <div class="top-bar"><button class="back-btn" onclick="goBack()">← Retour</button><div class="breadcrumb">Probabilités → <span>Variables Aléatoires</span></div><div class="top-logo" onclick="goTo('home')">RÉMI</div></div>
+  <div class="detail-container">
+    <div class="screen-heading"><div class="sh-cat">Probabilités · Chapitre 01</div><h1>Variables<br>Aléatoires</h1></div>
+    <div class="notion-section">
+      <div class="notion-section-header" onclick="toggleSection(this)"><span class="ns-icon">E(X)</span><span class="ns-title">Espérance, Variance, Écart-type</span><span class="ns-toggle">+</span></div>
+      <div class="notion-section-body">
+        <div class="formula-block">
+          <span class="formula-label">Formules fondamentales</span>
+          E(X) = Σ xᵢ·P(X=xᵢ)  (moyenne pondérée)<br>
+          V(X) = E(X²) − [E(X)]²<br>
+          σ(X) = √V(X)  (écart-type)<br>
+          E(aX+b) = a·E(X) + b<br>
+          V(aX+b) = a²·V(X)
+        </div>
+        <div class="exemple-box">
+          <div class="exemple-header">Exemple résolu</div>
+          <div class="exemple-body">
+            <span class="q">X prend val. 1 (prob. 0.3), 2 (prob. 0.5), 3 (prob. 0.2). Calculer E(X) et V(X).</span>
+            E(X) = 1×0.3 + 2×0.5 + 3×0.2 = 0.3+1+0.6 = <span class="r">1.9</span><br>
+            E(X²) = 1×0.3 + 4×0.5 + 9×0.2 = 0.3+2+1.8 = 4.1<br>
+            V(X) = 4.1 − 1.9² = 4.1 − 3.61 = <span class="r">0.49</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CHAPITRE: BINOMIALE
+══════════════════════════════════════ -->
+
+<div id="chap-binomiale" class="screen" style="--c: var(--proba)">
+  <div class="top-bar"><button class="back-btn" onclick="goBack()">← Retour</button><div class="breadcrumb">Probabilités → <span>Loi Binomiale</span></div><div class="top-logo" onclick="goTo('home')">RÉMI</div></div>
+  <div class="detail-container">
+    <div class="screen-heading"><div class="sh-cat">Probabilités · Chapitre 02</div><h1>Loi Binomiale<br>B(n,p)</h1></div>
+    <div class="notion-section">
+      <div class="notion-section-header" onclick="toggleSection(this)"><span class="ns-icon">🎲</span><span class="ns-title">Définition et formule</span><span class="ns-toggle">+</span></div>
+      <div class="notion-section-body">
+        <p class="body-text">X suit une loi B(n,p) si X compte le nombre de succès dans <strong>n épreuves de Bernoulli indépendantes</strong>, chacune de probabilité de succès <strong>p</strong>.</p>
+        <div class="formula-block">
+          <span class="formula-label">Loi binomiale B(n,p)</span>
+          P(X=k) = C(n,k) × pᵏ × (1−p)^(n−k)<br>
+          E(X) = n×p<br>
+          V(X) = n×p×(1−p)<br>
+          σ(X) = √(np(1−p))
+        </div>
+        <div class="exemple-box">
+          <div class="exemple-header">Exemple résolu</div>
+          <div class="exemple-body">
+            <span class="q">X ~ B(10, 0.3). Calculer P(X=3).</span>
+            P(X=3) = C(10,3) × 0.3³ × 0.7⁷<br>
+            C(10,3) = 120<br>
+            = 120 × 0.027 × 0.0824 ≈ <span class="r">0.267</span>
+          </div>
+        </div>
+        <div class="astuce-box">
+          <div class="astuce-title">💡 À la calculatrice</div>
+          <div class="astuce-text">binomFdp(n, p, k) donne P(X=k). binomRép(n, p, k) donne P(X≤k). Pour P(X≥k) : 1 − binomRép(n, p, k−1).</div>
+        </div>
+        <div class="yt-section">
+          <span class="yt-label-head">Vidéos recommandées</span>
+          <div class="yt-links">
+            <a href="https://www.youtube.com/@mathsettiques" target="_blank" class="yt-link"><div class="yt-dot"></div><div class="yt-text">Loi binomiale — cours complet<span class="yt-ch">M@ths et Tiques · Yvan Monka</span></div></a>
+            <a href="https://www.youtube.com/@hedacademy" target="_blank" class="yt-link"><div class="yt-dot"></div><div class="yt-text">Loi binomiale — exercices type bac<span class="yt-ch">HedAcademy</span></div></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CHAPITRE: NORMALE
+══════════════════════════════════════ -->
+
+<div id="chap-normale" class="screen" style="--c: var(--proba)">
+  <div class="top-bar"><button class="back-btn" onclick="goBack()">← Retour</button><div class="breadcrumb">Probabilités → <span>Loi Normale</span></div><div class="top-logo" onclick="goTo('home')">RÉMI</div></div>
+  <div class="detail-container">
+    <div class="screen-heading"><div class="sh-cat">Probabilités · Chapitre 03</div><h1>Loi Normale<br>&amp; Échantillonnage</h1></div>
+    <div class="notion-section">
+      <div class="notion-section-header" onclick="toggleSection(this)"><span class="ns-icon">⌒</span><span class="ns-title">Loi normale N(μ,σ²)</span><span class="ns-toggle">+</span></div>
+      <div class="notion-section-body">
+        <div class="formula-block">
+          <span class="formula-label">Intervalles clés à connaître par coeur</span>
+          P(μ−σ  ≤ X ≤ μ+σ)  ≈ 68.3%<br>
+          P(μ−2σ ≤ X ≤ μ+2σ) ≈ 95.4%<br>
+          P(μ−3σ ≤ X ≤ μ+3σ) ≈ 99.7%<br>
+          P(μ−1.96σ ≤ X ≤ μ+1.96σ) = 95% (exactement)<br>
+          Standardisation : Z = (X−μ)/σ ~ N(0,1)
+        </div>
+        <div class="formula-block">
+          <span class="formula-label">Intervalle de confiance (bac)</span>
+          Fréquence observée : f (estimateur de p)<br>
+          IC 95% : [f − 1/√n ;  f + 1/√n]<br>
+          Intervalle de fluctuation au niveau 95% :<br>
+          [p − 1/√n ;  p + 1/√n]
+        </div>
+        <div class="piege-box">
+          <div class="piege-title">⚠ IC ≠ Intervalle de fluctuation</div>
+          <div class="piege-text">L'intervalle de fluctuation est construit à partir de p (la vraie probabilité). L'intervalle de confiance est construit à partir de f (la fréquence observée). Ne pas les confondre.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CHAPITRE: PYTHON BASE
+══════════════════════════════════════ -->
+
+<div id="chap-pybase" class="screen" style="--c: var(--algo)">
+  <div class="top-bar"><button class="back-btn" onclick="goBack()">← Retour</button><div class="breadcrumb">Algorithmique → <span>Python — Bases</span></div><div class="top-logo" onclick="goTo('home')">RÉMI</div></div>
+  <div class="detail-container">
+    <div class="screen-heading"><div class="sh-cat">Algorithmique · Chapitre 01</div><h1>Python<br>Bases</h1></div>
+    <div class="notion-section">
+      <div class="notion-section-header" onclick="toggleSection(this)"><span class="ns-icon">🔤</span><span class="ns-title">Variables, conditions, boucles</span><span class="ns-toggle">+</span></div>
+      <div class="notion-section-body">
+        <div class="formula-block">
+          <span class="formula-label">Structures de base Python</span>
+          x = 5           # variable entière<br>
+          y = 3.14        # variable flottante<br>
+          s = "Bonjour"   # chaîne<br><br>
+          if x > 3:       # condition<br>
+          &nbsp;&nbsp;print("grand")<br>
+          elif x == 3:<br>
+          &nbsp;&nbsp;print("égal")<br>
+          else:<br>
+          &nbsp;&nbsp;print("petit")<br><br>
+          for i in range(5):  # boucle for (0,1,2,3,4)<br>
+          &nbsp;&nbsp;print(i)<br><br>
+          while x > 0:    # boucle while<br>
+          &nbsp;&nbsp;x -= 1
+        </div>
+        <div class="formula-block">
+          <span class="formula-label">Fonctions et listes</span>
+          def f(x):           # définir une fonction<br>
+          &nbsp;&nbsp;return x**2 + 1  # x**2 = x²<br><br>
+          lst = [1, 2, 3]     # liste<br>
+          lst.append(4)       # ajouter 4<br>
+          len(lst)            # longueur = 4<br>
+          lst[0]              # premier élément = 1<br>
+          lst[-1]             # dernier = 4
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CHAPITRE: ALGOS MATHS
+══════════════════════════════════════ -->
+
+<div id="chap-algos" class="screen" style="--c: var(--algo)">
+  <div class="top-bar"><button class="back-btn" onclick="goBack()">← Retour</button><div class="breadcrumb">Algorithmique → <span>Algorithmes Maths</span></div><div class="top-logo" onclick="goTo('home')">RÉMI</div></div>
+  <div class="detail-container">
+    <div class="screen-heading"><div class="sh-cat">Algorithmique · Chapitre 02</div><h1>Algorithmes<br>Mathématiques</h1></div>
+    <div class="notion-section">
+      <div class="notion-section-header" onclick="toggleSection(this)"><span class="ns-icon">⟨⟩</span><span class="ns-title">Algorithme de dichotomie</span><span class="ns-toggle">+</span></div>
+      <div class="notion-section-body">
+        <p class="body-text">La dichotomie permet de trouver un zéro d'une fonction continue sur [a,b] en divisant l'intervalle par 2 à chaque étape.</p>
+        <div class="formula-block">
+          <span class="formula-label">Code Python — dichotomie</span>
+          def dicho(f, a, b, eps):<br>
+          &nbsp;&nbsp;while b - a > eps:<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;m = (a + b) / 2<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;if f(a) * f(m) &lt;= 0:<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;b = m<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;else:<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;a = m<br>
+          &nbsp;&nbsp;return (a + b) / 2
+        </div>
+        <div class="astuce-box">
+          <div class="astuce-title">💡 Condition</div>
+          <div class="astuce-text">La dichotomie fonctionne si f est continue sur [a,b] et f(a)×f(b) &lt; 0 (TVI garantit l'existence d'un zéro).</div>
+        </div>
+      </div>
+    </div>
+    <div class="notion-section">
+      <div class="notion-section-header" onclick="toggleSection(this)"><span class="ns-icon">↑</span><span class="ns-title">Algorithme de seuil</span><span class="ns-toggle">+</span></div>
+      <div class="notion-section-body">
+        <div class="formula-block">
+          <span class="formula-label">Code Python — seuil d'une suite géométrique</span>
+          u = 1000     # terme initial<br>
+          n = 0<br>
+          while u &lt; 2000:<br>
+          &nbsp;&nbsp;u = u * 1.05   # taux 5%<br>
+          &nbsp;&nbsp;n += 1<br>
+          print("Seuil atteint au rang", n)<br>
+          print("Valeur :", u)
+        </div>
+        <div class="yt-section">
+          <span class="yt-label-head">Vidéos recommandées</span>
+          <div class="yt-links">
+            <a href="https://www.youtube.com/@mathsettiques" target="_blank" class="yt-link"><div class="yt-dot"></div><div class="yt-text">Algorithmique Python — cours terminale<span class="yt-ch">M@ths et Tiques · Yvan Monka</span></div></a>
+            <a href="https://www.youtube.com/@hedacademy" target="_blank" class="yt-link"><div class="yt-dot"></div><div class="yt-text">Dichotomie et algorithmes — exercices bac<span class="yt-ch">HedAcademy</span></div></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN: PLANNING
+══════════════════════════════════════ -->
+
+<div id="planning" class="screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goBack()">← Retour</button>
+    <div class="breadcrumb">Accueil → <span>Planning 5 Semaines</span></div>
+    <div class="top-logo" onclick="goTo('home')">RÉMI</div>
+  </div>
+  <div class="planning-container">
+    <div class="screen-heading">
+      <div class="sh-cat" style="color:var(--gold)">Programme de révision</div>
+      <h1>5 Semaines<br>de GOAT</h1>
+      <p class="sh-desc">Clique sur une semaine. Programme jour par jour, adapté à un lycéen qui a cours.</p>
+    </div>
+
+```
+<div class="week-selector">
+  <button class="week-btn active" onclick="switchWeek(1, this)">Semaine 1</button>
+  <button class="week-btn" onclick="switchWeek(2, this)">Semaine 2</button>
+  <button class="week-btn" onclick="switchWeek(3, this)">Semaine 3</button>
+  <button class="week-btn" onclick="switchWeek(4, this)">Semaine 4</button>
+  <button class="week-btn" onclick="switchWeek(5, this)">Semaine 5</button>
+</div>
+
+<div id="week-1" class="week-detail active">
+  <div class="week-summary">
+    <div class="ws-stat"><div class="ws-num">6h</div><div class="ws-label">Cette semaine</div></div>
+    <div class="ws-stat"><div class="ws-num">1h</div><div class="ws-label">Par jour</div></div>
+    <div class="ws-focus">
+      <div class="ws-focus-title">Focus chapitres</div>
+      <div class="ws-chips">
+        <span class="ws-chip">Suites</span>
+        <span class="ws-chip">Limites</span>
+        <span class="ws-chip">Dérivées</span>
+      </div>
+    </div>
+  </div>
+  <div class="day-row"><div class="day-label">Lundi</div><div class="day-content"><span class="day-time">18h30 – 19h30</span><strong>Suites arithmétiques & géométriques</strong> — Relire le cours, refaire les exemples. Formules uₙ et somme.</div></div>
+  <div class="day-row"><div class="day-label">Mardi</div><div class="day-content"><span class="day-time">18h30 – 20h00</span><strong>Suites — YouTube + exercices</strong> — M@ths et Tiques sur les suites. 3 exercices d'application directe.</div></div>
+  <div class="day-row"><div class="day-label">Mercredi</div><div class="day-content"><span class="day-time">14h00 – 16h00</span><strong>Raisonnement par récurrence</strong> — Cours + 4 démonstrations complètes par récurrence, avec rédaction soignée.</div></div>
+  <div class="day-row"><div class="day-label">Jeudi</div><div class="day-content"><span class="day-time">18h30 – 19h30</span><strong>Limites de fonctions</strong> — Règles opératoires, formes indéterminées ∞/∞ et ∞−∞.</div></div>
+  <div class="day-row"><div class="day-label">Vendredi</div><div class="day-content"><span class="day-time">18h30 – 19h30</span><strong>Dérivées usuelles</strong> — Table de dérivation complète. 5 exercices de calcul de dérivées.</div></div>
+  <div class="day-row"><div class="day-label">Samedi</div><div class="day-content"><span class="day-time">10h00 – 12h00</span><strong>Exercices croisés</strong> — 1 exercice type bac mélangeant suites et limites.</div></div>
+  <div class="day-row"><div class="day-label">Dimanche</div><div class="day-content"><span class="day-time">Repos</span>Cerveau OFF. Le repos consolide ce que tu as appris.</div></div>
+</div>
+
+<div id="week-2" class="week-detail">
+  <div class="week-summary">
+    <div class="ws-stat"><div class="ws-num">8h</div><div class="ws-label">Cette semaine</div></div>
+    <div class="ws-stat"><div class="ws-num">1h30</div><div class="ws-label">Par jour</div></div>
+    <div class="ws-focus">
+      <div class="ws-focus-title">Focus chapitres</div>
+      <div class="ws-chips"><span class="ws-chip">Exp & Ln</span><span class="ws-chip">Convexité</span><span class="ws-chip">Éq. Diff.</span></div>
+    </div>
+  </div>
+  <div class="day-row"><div class="day-label">Lundi</div><div class="day-content"><span class="day-time">18h30 – 20h00</span><strong>Fonction exponentielle</strong> — Propriétés algébriques, dérivée, courbe, limites et croissances comparées.</div></div>
+  <div class="day-row"><div class="day-label">Mardi</div><div class="day-content"><span class="day-time">18h30 – 20h00</span><strong>Fonction ln</strong> — Propriétés, dérivée, graphe symétrique de exp, équations avec ln.</div></div>
+  <div class="day-row"><div class="day-label">Mercredi</div><div class="day-content"><span class="day-time">14h00 – 16h00</span><strong>Exp & Ln — Exercices type bac</strong> — 5 exercices incluant études de fonctions avec exp ou ln.</div></div>
+  <div class="day-row"><div class="day-label">Jeudi</div><div class="day-content"><span class="day-time">18h30 – 20h00</span><strong>Convexité</strong> — f'', convexe/concave, point d'inflexion. 3 exercices complets.</div></div>
+  <div class="day-row"><div class="day-label">Vendredi</div><div class="day-content"><span class="day-time">18h30 – 20h00</span><strong>Équations différentielles</strong> — y'=ay et y'=ay+b. Méthode + 4 exercices avec conditions initiales.</div></div>
+  <div class="day-row"><div class="day-label">Samedi</div><div class="day-content"><span class="day-time">10h00 – 12h00</span><strong>Annale partielle</strong> — 1 exercice analyse de bac (2022 ou 2023) en 50 min chrono.</div></div>
+  <div class="day-row"><div class="day-label">Dimanche</div><div class="day-content"><span class="day-time">30 min maxi</span>Relire les formules exp/ln. Vérifier que tout est mémorisé.</div></div>
+</div>
+
+<div id="week-3" class="week-detail">
+  <div class="week-summary">
+    <div class="ws-stat"><div class="ws-num">9h</div><div class="ws-label">Cette semaine</div></div>
+    <div class="ws-stat"><div class="ws-num">1h30</div><div class="ws-label">Par jour</div></div>
+    <div class="ws-focus">
+      <div class="ws-focus-title">Focus chapitres</div>
+      <div class="ws-chips"><span class="ws-chip">Combinatoire</span><span class="ws-chip">Géométrie 3D</span><span class="ws-chip">Produit scalaire</span></div>
+    </div>
+  </div>
+  <div class="day-row"><div class="day-label">Lundi</div><div class="day-content"><span class="day-time">18h30 – 20h00</span><strong>Combinatoire</strong> — Principe multiplicatif, arrangements, combinaisons C(n,k). Triangle de Pascal.</div></div>
+  <div class="day-row"><div class="day-label">Mardi</div><div class="day-content"><span class="day-time">18h30 – 20h00</span><strong>Géométrie espace — Droites</strong> — Repère 3D, représentation paramétrique d'une droite, vecteurs colinéaires.</div></div>
+  <div class="day-row"><div class="day-label">Mercredi</div><div class="day-content"><span class="day-time">14h00 – 16h30</span><strong>Géométrie espace — Plans</strong> — Équation cartésienne, vecteur normal, distance point-plan.</div></div>
+  <div class="day-row"><div class="day-label">Jeudi</div><div class="day-content"><span class="day-time">18h30 – 20h00</span><strong>Produit scalaire</strong> — Définition, calcul en coordonnées, orthogonalité. Applications géométriques.</div></div>
+  <div class="day-row"><div class="day-label">Vendredi</div><div class="day-content"><span class="day-time">18h30 – 20h00</span><strong>Exercices géométrie 3D type bac</strong> — 2 exercices complets (droite + plan).</div></div>
+  <div class="day-row"><div class="day-label">Samedi</div><div class="day-content"><span class="day-time">10h00 – 12h00</span><strong>Révision S1 + S2</strong> — Refaire les exercices ratés des 2 premières semaines.</div></div>
+  <div class="day-row"><div class="day-label">Dimanche</div><div class="day-content"><span class="day-time">Repos</span>Repos mérité.</div></div>
+</div>
+
+<div id="week-4" class="week-detail">
+  <div class="week-summary">
+    <div class="ws-stat"><div class="ws-num">9h</div><div class="ws-label">Cette semaine</div></div>
+    <div class="ws-stat"><div class="ws-num">1h30</div><div class="ws-label">Par jour</div></div>
+    <div class="ws-focus">
+      <div class="ws-focus-title">Focus chapitres</div>
+      <div class="ws-chips"><span class="ws-chip">VA discrètes</span><span class="ws-chip">Binomiale</span><span class="ws-chip">Normale</span><span class="ws-chip">Python</span></div>
+    </div>
+  </div>
+  <div class="day-row"><div class="day-label">Lundi</div><div class="day-content"><span class="day-time">18h30 – 20h00</span><strong>Variables aléatoires discrètes</strong> — Loi, espérance, variance. 3 exercices complets avec tableau.</div></div>
+  <div class="day-row"><div class="day-label">Mardi</div><div class="day-content"><span class="day-time">18h30 – 20h00</span><strong>Loi binomiale</strong> — B(n,p), formule P(X=k), E et V. Calculs à la calculatrice (binomFdp/binomRép).</div></div>
+  <div class="day-row"><div class="day-label">Mercredi</div><div class="day-content"><span class="day-time">14h00 – 16h00</span><strong>Loi normale</strong> — N(μ,σ²), intervalles 68/95/99%, IC 95%, intervalle de fluctuation.</div></div>
+  <div class="day-row"><div class="day-label">Jeudi</div><div class="day-content"><span class="day-time">18h30 – 20h00</span><strong>Algorithmique Python</strong> — Boucles for/while, fonctions, listes. Dichotomie et algorithme de seuil.</div></div>
+  <div class="day-row"><div class="day-label">Vendredi</div><div class="day-content"><span class="day-time">18h30 – 20h00</span><strong>Exercices proba type bac</strong> — 2 exercices complets mêlant binomiale et normale.</div></div>
+  <div class="day-row"><div class="day-label">Samedi</div><div class="day-content"><span class="day-time">10h00 – 12h30</span><strong>Annale partielle</strong> — 2 exercices de bac (géométrie + proba) en 1h30 chrono.</div></div>
+  <div class="day-row"><div class="day-label">Dimanche</div><div class="day-content"><span class="day-time">Repos</span>Repos mérité. Tu es à 80% du programme.</div></div>
+</div>
+
+<div id="week-5" class="week-detail">
+  <div class="week-summary">
+    <div class="ws-stat"><div class="ws-num">12h</div><div class="ws-label">Cette semaine</div></div>
+    <div class="ws-stat"><div class="ws-num">4h</div><div class="ws-label">Weekend bac</div></div>
+    <div class="ws-focus">
+      <div class="ws-focus-title">Focus</div>
+      <div class="ws-chips"><span class="ws-chip">Annales</span><span class="ws-chip">Révision totale</span><span class="ws-chip">Conditions réelles</span></div>
+    </div>
+  </div>
+  <div class="day-row"><div class="day-label">Lundi</div><div class="day-content"><span class="day-time">18h30 – 20h00</span><strong>Révision suites + limites</strong> — Revoir les exercices ratés semaines 1-2. Reformuler toutes les formules de tête.</div></div>
+  <div class="day-row"><div class="day-label">Mardi</div><div class="day-content"><span class="day-time">18h30 – 20h00</span><strong>Révision géométrie espace</strong> — 1 exercice complet de géométrie 3D. Revoir vecteur normal et distance.</div></div>
+  <div class="day-row"><div class="day-label">Mercredi</div><div class="day-content"><span class="day-time">14h00 – 16h30</span><strong>Fiche mémo ultime</strong> — Écrire de mémoire toutes les formules sur une feuille A4. Tout ce qui manque = à revoir.</div></div>
+  <div class="day-row"><div class="day-label">Jeudi</div><div class="day-content"><span class="day-time">18h30 – 20h00</span><strong>Révision proba + algo</strong> — Refaire 2 exercices proba. Revoir algorithmique Python.</div></div>
+  <div class="day-row"><div class="day-label">Vendredi</div><div class="day-content"><span class="day-time">18h30 – 19h30</span><strong>Repos actif</strong> — Relire uniquement les fiches. Pas d'exercices difficiles. Coucher tôt.</div></div>
+  <div class="day-row"><div class="day-label">Samedi</div><div class="day-content"><span class="day-time">09h00 – 13h00</span>🔥 <strong>SUJET COMPLET EN CONDITIONS BAC</strong> — 4h, seul, sans aide, calculatrice autorisée. Correction rigoureuse après.</div></div>
+  <div class="day-row"><div class="day-label">Dimanche</div><div class="day-content"><span class="day-time">09h00 – 13h00</span>🔥 <strong>DEUXIÈME SUJET COMPLET</strong> — Même conditions. Analyser les erreurs. RÉMI est GOAT.</div></div>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN: MÉTHODO
+══════════════════════════════════════ -->
+
+<div id="methodo" class="screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goBack()">← Retour</button>
+    <div class="breadcrumb">Accueil → <span>Méthodologie Bac</span></div>
+    <div class="top-logo" onclick="goTo('home')">RÉMI</div>
+  </div>
+  <div class="chapters-container">
+    <div class="screen-heading">
+      <div class="sh-cat" style="color:var(--red)">Le jour J · 4 heures · Coeff. 16</div>
+      <h1>Méthodologie<br>Bac</h1>
+      <p class="sh-desc">Clique sur chaque conseil pour le détail complet.</p>
+    </div>
+
+```
+<div class="methodo-grid">
+  <div class="m-card" onclick="goTo('m-lecture')">
+    <div class="m-num">01</div>
+    <div class="m-icon">👁</div>
+    <div class="m-title">Lire tout le sujet</div>
+    <div class="m-text">Avant d'écrire une ligne. 10 min. Indispensable. →</div>
+  </div>
+  <div class="m-card" onclick="goTo('m-ordre')">
+    <div class="m-num">02</div>
+    <div class="m-icon">🎯</div>
+    <div class="m-title">Choisir son ordre</div>
+    <div class="m-text">Commencer par ce qu'on sait. Scorer d'abord. →</div>
+  </div>
+  <div class="m-card" onclick="goTo('m-redaction')">
+    <div class="m-num">03</div>
+    <div class="m-icon">✍️</div>
+    <div class="m-title">Rédiger même sans résultat</div>
+    <div class="m-text">La démarche rapporte des points. →</div>
+  </div>
+  <div class="m-card" onclick="goTo('m-temps')">
+    <div class="m-num">04</div>
+    <div class="m-icon">⏱</div>
+    <div class="m-title">Gestion du temps</div>
+    <div class="m-text">Jamais plus de 10 min bloqué. Toujours 20 min relecture. →</div>
+  </div>
+  <div class="m-card" onclick="goTo('m-reconnaitre')">
+    <div class="m-num">05</div>
+    <div class="m-icon">🧠</div>
+    <div class="m-title">Reconnaître les types</div>
+    <div class="m-text">Chaque question a une empreinte. →</div>
+  </div>
+  <div class="m-card" onclick="goTo('m-relecture')">
+    <div class="m-num">06</div>
+    <div class="m-icon">🔍</div>
+    <div class="m-title">Relecture ciblée</div>
+    <div class="m-text">Cohérence · Calculs · Conditions · Oublis. →</div>
+  </div>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- Sous-écrans méthodo -->
+
+<div id="m-lecture" class="screen" style="--c:var(--red)">
+  <div class="top-bar"><button class="back-btn" onclick="goBack()">← Retour</button><div class="breadcrumb">Méthodo → <span>Lire tout le sujet</span></div><div class="top-logo" onclick="goTo('home')">RÉMI</div></div>
+  <div class="detail-container">
+    <div class="screen-heading"><div class="sh-cat" style="color:var(--red)">Étape 01</div><h1>Lire Tout<br>le Sujet</h1></div>
+    <div class="notion-section open">
+      <div class="notion-section-header" onclick="toggleSection(this)"><span class="ns-icon">👁</span><span class="ns-title">Pourquoi et comment</span><span class="ns-toggle">+</span></div>
+      <div class="notion-section-body">
+        <p class="body-text">Avant d'écrire une seule ligne de réponse : <strong>lis la totalité du sujet</strong>. Ce n'est pas du temps perdu, c'est du temps gagné.</p>
+        <div class="steps-list">
+          <div class="step-item"><div class="step-n">①</div><div class="step-text">Lis chaque exercice en entier. Note à côté : 😊 (je sais), 😐 (je peux), 😰 (difficile).</div></div>
+          <div class="step-item"><div class="step-n">②</div><div class="step-text">Repère les exercices qui rapportent le plus de points (notés 6 ou 8 points). Ce sont tes priorités.</div></div>
+          <div class="step-item"><div class="step-n">③</div><div class="step-text">Note si une question d'un exercice donne un résultat utilisable plus loin. C'est souvent le cas.</div></div>
+          <div class="step-item"><div class="step-n">④</div><div class="step-text">Planifie mentalement ton ordre de traitement. Commence par un exercice 😊.</div></div>
+        </div>
+        <div class="astuce-box">
+          <div class="astuce-title">💡 Règle des 10 minutes</div>
+          <div class="astuce-text">Ces 10 minutes de lecture initiale doublent ton efficacité sur les 3h50 suivantes. Ne les zappe jamais, même sous pression.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="m-ordre" class="screen" style="--c:var(--red)">
+  <div class="top-bar"><button class="back-btn" onclick="goBack()">← Retour</button><div class="breadcrumb">Méthodo → <span>Choisir son ordre</span></div><div class="top-logo" onclick="goTo('home')">RÉMI</div></div>
+  <div class="detail-container">
+    <div class="screen-heading"><div class="sh-cat" style="color:var(--red)">Étape 02</div><h1>Choisir<br>Son Ordre</h1></div>
+    <div class="notion-section open">
+      <div class="notion-section-header" onclick="toggleSection(this)"><span class="ns-icon">🎯</span><span class="ns-title">Stratégie de scoring</span><span class="ns-toggle">+</span></div>
+      <div class="notion-section-body">
+        <p class="body-text">L'ordre dans lequel tu traites les exercices est une <strong>décision stratégique</strong>. Ne commence pas par le plus difficile.</p>
+        <div class="steps-list">
+          <div class="step-item"><div class="step-n">1er</div><div class="step-text">Exercice que tu maîtrises le mieux → scorer immédiatement, prendre confiance, rentrer dans le rythme.</div></div>
+          <div class="step-item"><div class="step-n">2ème</div><div class="step-text">Exercice à fort coefficient (8 pts) que tu peux partiellement traiter.</div></div>
+          <div class="step-item"><div class="step-n">3ème</div><div class="step-text">Les exercices intermédiaires, en prenant le temps de bien rédiger.</div></div>
+          <div class="step-item"><div class="step-n">Dernier</div><div class="step-text">L'exercice le plus difficile. Tu reviens avec toute ta confiance accumulée.</div></div>
+        </div>
+        <div class="astuce-box">
+          <div class="astuce-title">💡 40-50 min par exercice de 8 pts</div>
+          <div class="astuce-text">Divise 4h par les points totaux pour estimer le temps alloué par point. 1 min par point est une règle de base.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="m-redaction" class="screen" style="--c:var(--red)">
+  <div class="top-bar"><button class="back-btn" onclick="goBack()">← Retour</button><div class="breadcrumb">Méthodo → <span>Rédaction</span></div><div class="top-logo" onclick="goTo('home')">RÉMI</div></div>
+  <div class="detail-container">
+    <div class="screen-heading"><div class="sh-cat" style="color:var(--red)">Étape 03</div><h1>Rédiger<br>Proprement</h1></div>
+    <div class="notion-section open">
+      <div class="notion-section-header" onclick="toggleSection(this)"><span class="ns-icon">✍️</span><span class="ns-title">Les points se méritent étape par étape</span><span class="ns-toggle">+</span></div>
+      <div class="notion-section-body">
+        <p class="body-text">En spécialité maths, le correcteur accorde des points à <strong>chaque étape bien rédigée</strong>. Ne pas arriver au résultat final ne veut pas dire 0 point.</p>
+        <div class="steps-list">
+          <div class="step-item"><div class="step-n">→</div><div class="step-text">Écris la formule que tu utilises avant de l'appliquer.</div></div>
+          <div class="step-item"><div class="step-n">→</div><div class="step-text">Numérote tes étapes. Le correcteur lit vite et cherche une logique.</div></div>
+          <div class="step-item"><div class="step-n">→</div><div class="step-text">Si tu bloques sur la conclusion, écris quand même ce que tu sais faire (pose l'équation, applique le début de la méthode).</div></div>
+          <div class="step-item"><div class="step-n">→</div><div class="step-text">Une copie propre (bien présentée, lisible) donne meilleure impression au correcteur.</div></div>
+        </div>
+        <div class="piege-box">
+          <div class="piege-title">⚠ Ne jamais laisser une question vierge</div>
+          <div class="piege-text">Même si tu ne sais pas, écris la formule associée au type de question. C'est toujours mieux que rien. Une page blanche = 0 point garanti.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="m-temps" class="screen" style="--c:var(--red)">
+  <div class="top-bar"><button class="back-btn" onclick="goBack()">← Retour</button><div class="breadcrumb">Méthodo → <span>Gestion du temps</span></div><div class="top-logo" onclick="goTo('home')">RÉMI</div></div>
+  <div class="detail-container">
+    <div class="screen-heading"><div class="sh-cat" style="color:var(--red)">Étape 04</div><h1>Gestion<br>du Temps</h1></div>
+    <div class="notion-section open">
+      <div class="notion-section-header" onclick="toggleSection(this)"><span class="ns-icon">⏱</span><span class="ns-title">Les règles d'or</span><span class="ns-toggle">+</span></div>
+      <div class="notion-section-body">
+        <div class="steps-list">
+          <div class="step-item"><div class="step-n">⛔</div><div class="step-text"><strong>Jamais plus de 10 minutes bloqué</strong> sur une question. Mets une étoile ★ et passe à la suite. Tu reviendras.</div></div>
+          <div class="step-item"><div class="step-n">✅</div><div class="step-text"><strong>Garder 20 minutes à la fin</strong> pour la relecture. Ce sont les 20 minutes les plus rentables de la copie.</div></div>
+          <div class="step-item"><div class="step-n">⏱</div><div class="step-text">Allocationpar exercice : environ 1 min par point. Un exercice à 8 pts = ~45 min. Un exercice à 4 pts = ~20 min.</div></div>
+          <div class="step-item"><div class="step-n">👀</div><div class="step-text">Vérifier l'heure régulièrement. Toutes les 45 minutes est une bonne fréquence.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="m-reconnaitre" class="screen" style="--c:var(--red)">
+  <div class="top-bar"><button class="back-btn" onclick="goBack()">← Retour</button><div class="breadcrumb">Méthodo → <span>Reconnaître les types</span></div><div class="top-logo" onclick="goTo('home')">RÉMI</div></div>
+  <div class="detail-container">
+    <div class="screen-heading"><div class="sh-cat" style="color:var(--red)">Étape 05</div><h1>Reconnaître<br>les Types</h1></div>
+    <div class="notion-section open">
+      <div class="notion-section-header" onclick="toggleSection(this)"><span class="ns-icon">🧠</span><span class="ns-title">Dictionnaire des questions type bac</span><span class="ns-toggle">+</span></div>
+      <div class="notion-section-body">
+        <div class="formula-block">
+          <span class="formula-label">Question → Méthode</span>
+          "Montrer que f est convexe"      → Calculer f'', montrer f''≥0<br>
+          "Résoudre f(x) = 0"              → Tableau de signe de f<br>
+          "Calculer la limite"             → Identifier la forme, la lever<br>
+          "Montrer que P(n) est vraie"     → Récurrence (init + hérédité)<br>
+          "Trouver l'équation du plan"     → Vecteur normal + point<br>
+          "X suit B(n,p). Calculer P(X=k)"→ Formule C(n,k)pᵏ(1−p)ⁿ⁻ᵏ<br>
+          "Écrire l'algorithme Python"     → Identifier le type (boucle ?)<br>
+          "Résoudre l'éq. diff. y'=ay"    → Sol. C·e^(ax), trouver C
+        </div>
+        <div class="astuce-box">
+          <div class="astuce-title">💡 Réflexe GOAT</div>
+          <div class="astuce-text">Avant de calculer, identifie à voix haute (dans ta tête) : "C'est une question de type [X], je dois utiliser [méthode Y]." Ça prend 5 secondes et évite de partir dans la mauvaise direction.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="m-relecture" class="screen" style="--c:var(--red)">
+  <div class="top-bar"><button class="back-btn" onclick="goBack()">← Retour</button><div class="breadcrumb">Méthodo → <span>Relecture</span></div><div class="top-logo" onclick="goTo('home')">RÉMI</div></div>
+  <div class="detail-container">
+    <div class="screen-heading"><div class="sh-cat" style="color:var(--red)">Étape 06</div><h1>Relecture<br>Ciblée</h1></div>
+    <div class="notion-section open">
+      <div class="notion-section-header" onclick="toggleSection(this)"><span class="ns-icon">🔍</span><span class="ns-title">Ce qu'on vérifie en 20 min</span><span class="ns-toggle">+</span></div>
+      <div class="notion-section-body">
+        <div class="steps-list">
+          <div class="step-item"><div class="step-n">①</div><div class="step-text"><strong>Cohérence des résultats :</strong> une probabilité doit être entre 0 et 1. Un nombre d'objets doit être entier et positif. Une distance doit être positive.</div></div>
+          <div class="step-item"><div class="step-n">②</div><div class="step-text"><strong>Calculs simples :</strong> refaire rapidement les multiplications, les puissances, vérifier les signes.</div></div>
+          <div class="step-item"><div class="step-n">③</div><div class="step-text"><strong>Conditions :</strong> as-tu bien supposé x > 0 quand tu as utilisé ln(x) ? q ≠ 0 pour la suite géométrique ? n ≠ 0 pour la division ?</div></div>
+          <div class="step-item"><div class="step-n">④</div><div class="step-text"><strong>Questions oubliées :</strong> passer en revue chaque question numérotée. As-tu répondu à toutes ?</div></div>
+          <div class="step-item"><div class="step-n">⑤</div><div class="step-text"><strong>Étoiles ★ :</strong> revenir sur les questions que tu avais sautées et y répondre maintenant.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN: CHECKLIST
+══════════════════════════════════════ -->
+
+<div id="checklist" class="screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goBack()">← Retour</button>
+    <div class="breadcrumb">Accueil → <span>Checklist</span></div>
+    <div class="top-logo" onclick="goTo('home')">RÉMI</div>
+  </div>
+  <div class="check-container">
+    <div class="screen-heading">
+      <div class="sh-cat" style="color:var(--proba)">Suivi de progression</div>
+      <h1>Checklist<br>Complète</h1>
+    </div>
+
+```
+<div class="progress-header">
+  <div class="prog-num" id="progNum">0%</div>
+  <div class="prog-bar-wrap">
+    <div class="prog-bar-label">Progression globale — Bac 2026</div>
+    <div class="prog-bar"><div class="prog-bar-fill" id="progFill"></div></div>
+    <div class="prog-sub" id="progSub">0 / 48 notions validées</div>
+  </div>
+</div>
+
+<div class="check-group">
+  <div class="check-group-title" style="color:var(--analyse)">📈 ANALYSE</div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Suites arith. : formule uₙ et somme</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Suites géom. : formule uₙ et somme</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Raisonnement par récurrence (3 étapes)</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Suites définies par récurrence — point fixe</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Limites de fonctions — règles opératoires</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Formes indéterminées (∞/∞, ∞−∞, 0/0)</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Théorème des gendarmes</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Asymptotes (horizontales, verticales, obliques)</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Table de dérivées usuelles</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Règles (uv)', (u/v)', (f∘g)'</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Équation de la tangente en x=a</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Tableau de variations complet</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Continuité et TVI</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Exponentielle — propriétés et croissances comparées</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Logarithme — propriétés et croissances comparées</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Convexité : f'' convexe/concave</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Point d'inflexion — définition et calcul</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Équation différentielle y' = ay</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Équation différentielle y' = ay + b</span></div>
+</div>
+
+<div class="check-group">
+  <div class="check-group-title" style="color:var(--algebre)">🔺 ALGÈBRE & GÉOMÉTRIE</div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Principe multiplicatif et p-uplets</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Combinaisons C(n,k) et propriétés</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Triangle de Pascal</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Repère et vecteurs dans l'espace</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Représentation paramétrique d'une droite</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Équation cartésienne d'un plan (ax+by+cz+d=0)</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Vecteur normal à un plan</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Distance d'un point à un plan</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Produit scalaire dans l'espace</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Orthogonalité (u⃗·v⃗ = 0)</span></div>
+</div>
+
+<div class="check-group">
+  <div class="check-group-title" style="color:var(--proba)">🎲 PROBABILITÉS</div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Variable aléatoire — loi de probabilité</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Espérance E(X) et variance V(X)</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Loi binomiale B(n,p) — formule P(X=k)</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">E(X)=np et V(X)=np(1−p)</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Loi normale — intervalles 68/95/99%</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Intervalle de confiance 95%</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Schéma de Bernoulli</span></div>
+</div>
+
+<div class="check-group">
+  <div class="check-group-title" style="color:var(--algo)">🐍 ALGORITHMIQUE</div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Python — variables, boucles for/while</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Python — fonctions def et return</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Python — listes et opérations</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Algorithme de dichotomie</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Algorithme de seuil d'une suite</span></div>
+</div>
+
+<div class="check-group">
+  <div class="check-group-title" style="color:var(--gold)">📄 ANNALES FAITES</div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Sujet complet bac #1 — 4h chrono</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Sujet complet bac #2 — 4h chrono</span></div>
+  <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><span class="check-label">Fiche mémo ultime rédigée de mémoire</span></div>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN: FORMULES
+══════════════════════════════════════ -->
+
+<div id="formules" class="screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goBack()">← Retour</button>
+    <div class="breadcrumb">Accueil → <span>Mémo Formules</span></div>
+    <div class="top-logo" onclick="goTo('home')">RÉMI</div>
+  </div>
+  <div class="chapters-container">
+    <div class="screen-heading">
+      <div class="sh-cat" style="color:var(--gold)">À imprimer</div>
+      <h1>Mémo<br>Formules</h1>
+      <p class="sh-desc">Clique sur un bloc pour dérouler toutes les formules. Imprime et colle au mur.</p>
+    </div>
+
+```
+<div class="chap-list">
+  <div class="notion-section" style="margin-bottom:0.5rem">
+    <div class="notion-section-header" onclick="toggleSection(this)" style="--c:var(--analyse)">
+      <span class="ns-icon">f'</span><span class="ns-title" style="color:#93c5fd">Dérivées</span><span class="ns-toggle">+</span>
+    </div>
+    <div class="notion-section-body">
+      <div class="formula-block" style="--c:var(--analyse)">
+        <span class="formula-label">Table complète</span>
+        (xⁿ)' = nxⁿ⁻¹  ·  (eˣ)' = eˣ  ·  (ln x)' = 1/x<br>
+        (sin x)' = cos x  ·  (cos x)' = −sin x<br>
+        (√x)' = 1/(2√x)  ·  (1/x)' = −1/x²<br>
+        (uv)' = u'v+uv'  ·  (u/v)' = (u'v−uv')/v²<br>
+        (f∘g)'(x) = g'(x)·f'(g(x))<br>
+        (eᵘ)' = u'·eᵘ  ·  (ln u)' = u'/u  ·  (uⁿ)' = n·u'·uⁿ⁻¹
+      </div>
+    </div>
+  </div>
+
+  <div class="notion-section" style="margin-bottom:0.5rem">
+    <div class="notion-section-header" onclick="toggleSection(this)" style="--c:var(--proba)">
+      <span class="ns-icon">∑</span><span class="ns-title" style="color:#a78bfa">Suites</span><span class="ns-toggle">+</span>
+    </div>
+    <div class="notion-section-body">
+      <div class="formula-block" style="--c:var(--algebre)">
+        <span class="formula-label">Arith. & Géom.</span>
+        Arith. : uₙ = u₀ + nr · Somme = (n+1)(u₀+uₙ)/2<br>
+        Géom.  : uₙ = u₀·qⁿ · Somme = u₀(1−qⁿ⁺¹)/(1−q)<br>
+        lim qⁿ = 0 si |q|&lt;1 · +∞ si q&gt;1
+      </div>
+    </div>
+  </div>
+
+  <div class="notion-section" style="margin-bottom:0.5rem">
+    <div class="notion-section-header" onclick="toggleSection(this)">
+      <span class="ns-icon">eˣ</span><span class="ns-title" style="color:var(--gold)">Exp & Ln</span><span class="ns-toggle">+</span>
+    </div>
+    <div class="notion-section-body">
+      <div class="formula-block">
+        <span class="formula-label">Propriétés</span>
+        e^(a+b)=eᵃeᵇ · e^(−x)=1/eˣ · e^0=1<br>
+        ln(ab)=ln a+ln b · ln(aⁿ)=n ln a · e^(ln x)=x<br>
+        lim xⁿ/eˣ=0 (x→+∞) · lim x·ln x=0 (x→0⁺)
+      </div>
+    </div>
+  </div>
+
+  <div class="notion-section" style="margin-bottom:0.5rem">
+    <div class="notion-section-header" onclick="toggleSection(this)" style="--c:var(--proba)">
+      <span class="ns-icon">🎲</span><span class="ns-title" style="color:var(--proba)">Probabilités</span><span class="ns-toggle">+</span>
+    </div>
+    <div class="notion-section-body">
+      <div class="formula-block" style="--c:var(--proba)">
+        <span class="formula-label">Formules clés</span>
+        E(X) = Σ xᵢP(X=xᵢ) · V(X) = E(X²)−[E(X)]²<br>
+        B(n,p) : P(X=k)=C(n,k)pᵏ(1−p)ⁿ⁻ᵏ · E=np · V=np(1−p)<br>
+        P(μ−2σ≤X≤μ+2σ)≈95% · IC 95% : [f−1/√n ; f+1/√n]<br>
+        C(n,k)=n!/[k!(n−k)!]
+      </div>
+    </div>
+  </div>
+
+  <div class="notion-section" style="margin-bottom:0.5rem">
+    <div class="notion-section-header" onclick="toggleSection(this)" style="--c:var(--algebre)">
+      <span class="ns-icon">3D</span><span class="ns-title" style="color:var(--algebre)">Géométrie 3D</span><span class="ns-toggle">+</span>
+    </div>
+    <div class="notion-section-body">
+      <div class="formula-block" style="--c:var(--algebre)">
+        <span class="formula-label">Plans & Droites</span>
+        Droite : M = A + t·u⃗ (t∈ℝ)<br>
+        Plan : ax+by+cz+d=0 · n⃗=(a,b,c)<br>
+        u⃗·v⃗ = x₁x₂+y₁y₂+z₁z₂ · ‖u⃗‖=√(x²+y²+z²)<br>
+        u⃗⊥v⃗ ⟺ u⃗·v⃗=0<br>
+        d(M,Plan) = |ax₀+by₀+cz₀+d|/√(a²+b²+c²)
+      </div>
+    </div>
+  </div>
+
+  <div class="notion-section" style="margin-bottom:0.5rem">
+    <div class="notion-section-header" onclick="toggleSection(this)" style="--c:var(--red)">
+      <span class="ns-icon">y'</span><span class="ns-title" style="color:var(--red)">Éq. Différentielles & Convexité</span><span class="ns-toggle">+</span>
+    </div>
+    <div class="notion-section-body">
+      <div class="formula-block" style="--c:var(--red)">
+        <span class="formula-label">À connaître par coeur</span>
+        y'=ay ⟹ y=C·e^(ax)<br>
+        y'=ay+b ⟹ y=C·e^(ax)−b/a<br>
+        Condition y(0)=y₀ ⟹ C=y₀+b/a<br>
+        Convexe⟺f''≥0 · Concave⟺f''≤0<br>
+        Inflexion : f''(a)=0 ET f'' change de signe
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN: RESSOURCES
+══════════════════════════════════════ -->
+
+<div id="ressources" class="screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goBack()">← Retour</button>
+    <div class="breadcrumb">Accueil → <span>Ressources & Annales</span></div>
+    <div class="top-logo" onclick="goTo('home')">RÉMI</div>
+  </div>
+  <div class="chapters-container">
+    <div class="screen-heading">
+      <div class="sh-cat" style="color:var(--gold)">Tout gratuit</div>
+      <h1>Ressources<br>&amp; Annales</h1>
+    </div>
+    <div class="chap-list">
+      <a class="chap-card" href="https://www.youtube.com/@mathsettiques" target="_blank" style="--c:var(--red); text-decoration:none">
+        <div class="chap-icon">🎥</div>
+        <div class="chap-info"><div class="chap-name">M@ths et Tiques — Yvan Monka</div><div class="chap-tags"><span class="tag tag-freq">LA référence</span></div></div>
+        <div class="chap-meta">+1700 vidéos<br>Tout le programme</div>
+        <div class="chap-arrow">↗</div>
+      </a>
+      <a class="chap-card" href="https://www.youtube.com/@hedacademy" target="_blank" style="--c:var(--red); text-decoration:none">
+        <div class="chap-icon">📚</div>
+        <div class="chap-info"><div class="chap-name">HedAcademy — Iman & Navid</div><div class="chap-tags"><span class="tag tag-freq">Exercices type bac</span></div></div>
+        <div class="chap-meta">1M abonnés<br>Bac & Concours</div>
+        <div class="chap-arrow">↗</div>
+      </a>
+      <a class="chap-card" href="https://www.youtube.com/@jacompris-maths" target="_blank" style="--c:var(--red); text-decoration:none">
+        <div class="chap-icon">✅</div>
+        <div class="chap-info"><div class="chap-name">J'ai Compris Maths</div><div class="chap-tags"><span class="tag tag-diff1">Clair et pédago</span></div></div>
+        <div class="chap-meta">Parfait pour<br>comprendre vraiment</div>
+        <div class="chap-arrow">↗</div>
+      </a>
+      <a class="chap-card" href="https://www.annabac.com/annales-bac/mathematiques/terminale-generale/2024" target="_blank" style="--c:var(--gold); text-decoration:none">
+        <div class="chap-icon">📄</div>
+        <div class="chap-info"><div class="chap-name">Annabac — Annales 2024</div><div class="chap-tags"><span class="tag tag-freq">Sujet complet corrigé</span></div></div>
+        <div class="chap-meta">Session juin 2024<br>Métropole</div>
+        <div class="chap-arrow">↗</div>
+      </a>
+      <a class="chap-card" href="https://www.annabac.com/annales-bac/mathematiques/terminale-generale/2023" target="_blank" style="--c:var(--gold); text-decoration:none">
+        <div class="chap-icon">📄</div>
+        <div class="chap-info"><div class="chap-name">Annabac — Annales 2023</div><div class="chap-tags"><span class="tag tag-freq">Sujet complet corrigé</span></div></div>
+        <div class="chap-meta">Session juin 2023<br>Métropole</div>
+        <div class="chap-arrow">↗</div>
+      </a>
+      <a class="chap-card" href="https://www.annabac.com/annales-bac/mathematiques/terminale-generale/2022" target="_blank" style="--c:var(--gold); text-decoration:none">
+        <div class="chap-icon">📄</div>
+        <div class="chap-info"><div class="chap-name">Annabac — Annales 2022</div><div class="chap-tags"><span class="tag tag-diff2">Nouveau programme</span></div></div>
+        <div class="chap-meta">1ère session<br>nouveau programme</div>
+        <div class="chap-arrow">↗</div>
+      </a>
+      <a class="chap-card" href="https://www.geogebra.org" target="_blank" style="--c:var(--algo); text-decoration:none">
+        <div class="chap-icon">🧮</div>
+        <div class="chap-info"><div class="chap-name">GeoGebra</div><div class="chap-tags"><span class="tag tag-diff1">Outil visuel</span></div></div>
+        <div class="chap-meta">Visualiser fonctions<br>Géométrie 3D</div>
+        <div class="chap-arrow">↗</div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CURSOR ──
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+document.addEventListener('mousemove', e => {
+  cur.style.transform = `translate(${e.clientX - 5}px, ${e.clientY - 5}px)`;
+  ring.style.transform = `translate(${e.clientX - 18}px, ${e.clientY - 18}px)`;
+});
+
+// ── NAVIGATION ──
+const history = ['home'];
+
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+  history.push(id);
+}
+
+function goBack() {
+  history.pop();
+  const prev = history[history.length - 1] || 'home';
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(prev).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ── ACCORDION ──
+function toggleSection(header) {
+  const section = header.parentElement;
+  section.classList.toggle('open');
+}
+
+// ── PLANNING WEEKS ──
+function switchWeek(n, btn) {
+  document.querySelectorAll('.week-detail').forEach(w => w.classList.remove('active'));
+  document.querySelectorAll('.week-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('week-' + n).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── CHECKLIST ──
+const TOTAL = 48;
+function tick(el) {
+  el.classList.toggle('done');
+  const done = document.querySelectorAll('.check-item.done').length;
+  const total = document.querySelectorAll('.check-item').length;
+  const pct = Math.round(done / total * 100);
+  document.getElementById('progNum').textContent = pct + '%';
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progSub').textContent = done + ' / ' + total + ' notions validées';
+}
+</script>
+
+</body>
+</html>
